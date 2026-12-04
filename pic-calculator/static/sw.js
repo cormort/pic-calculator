@@ -1,9 +1,10 @@
-const CACHE_NAME = 'pic-calc-v80';   // 與 index.html 的 APP_VERSION 一起換，舊 worker 才會被淘汰
+const CACHE_NAME = 'pic-calc-v81';   // 與 index.html 的 APP_VERSION 一起換，舊 worker 才會被淘汰
 // 離線需要的殼：安裝時先存好，第一次開啟之後就能離線使用
 const SHELL = [
   './', 'index.html', 'styles.css', 'smart_total.js', 'validator.js',
   'table_builder.js', 'text_amounts.js', 'template.js', 'ocr-worker.js',
   'manifest.json', 'icon-192.png', 'icon-512.png',
+  'samples/table-budget.jpg', 'samples/text-budget.jpg',
 ];
 // 函式庫與 OCR 模型（CDN，網址帶版本不會變）：快取優先
 const CDN = /(^|\.)(jsdelivr\.net|huggingface\.co|hf\.co)$/;
