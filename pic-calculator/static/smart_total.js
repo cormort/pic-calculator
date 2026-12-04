@@ -20,7 +20,8 @@
     const compact = raw.replace(/\s+/g, "")
       .replace(/(合|小|總|总)计$/, "$1計")
       .replace(/總额$/, "總額")
-      .replace(/(?:線|綫|综|総)計$/, "總計");
+      .replace(/(?:線|綫|综|総)計$/, "總計")
+      .replace(/騰餘$/, "賸餘");   // 「賸」筆畫多，OCR 常讀成「騰」
     // 「增加基金、公積及填補短絀」是現金流量表的一個項目，短絀是被填補的對象，不是結果列
     if (/填補短絀$/.test(compact)) return false;
     return TOTAL_SUFFIX.test(compact) || TOTAL_PREFIX.test(raw);
@@ -39,6 +40,8 @@
    *   2. 上方所有非合計列的數字和
    *   3. 上方最近 1~4 個合計列的累加和
    *   4. 上一個合計列 + 之後各列（逐段累計）
+   *   5. 合計列在明細上面：緊鄰下方連續 2 列以上的數字和（每段前綴都試，到下一個合計列/空白列為止）
+   *   6. 上方兩個合計列相減（前減後，例「本期賸餘 ＝ 收入總計 − 支出總計」）
    */
   function candidateTotals(table, r, c, totalSet, parse) {
     const values = [];
@@ -83,6 +86,30 @@
       sumTotals += v;
       count += 1;
       add(sumTotals);
+    }
+    // 5. 合計在上：預算書常見「收入總計」寫在「業務收入、業務外收入」上面
+    let below = 0;
+    let nBelow = 0;
+    for (let k = r + 1; k < table.length; k++) {
+      if (totalSet.has(k)) break;
+      const v = parse(table[k]?.[c]);
+      if (isNaN(v)) break;
+      below += v;
+      nBelow += 1;
+      // 每一段前綴都試：下方結果列（如「本期賸餘」）標籤被讀壞、沒被認成合計時，
+      // 連續數字會一路延伸過頭
+      if (nBelow >= 2) add(below);
+    }
+
+    // 6. 上方合計列兩兩相減（最近 4 個，前減後）
+    const prev = [];
+    for (let k = r - 1; k >= 0 && prev.length < 4; k--) {
+      if (!totalSet.has(k)) continue;
+      const v = parse(table[k]?.[c]);
+      if (!isNaN(v)) prev.unshift(v);
+    }
+    for (let i = 0; i < prev.length; i++) {
+      for (let j = i + 1; j < prev.length; j++) add(prev[i] - prev[j]);
     }
     return values;
   }
