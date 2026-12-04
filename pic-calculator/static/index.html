@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=84">
+<link rel="stylesheet" href="styles.css?v=85">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -157,7 +157,8 @@
     <div class="sample-row">
       <span class="up-sub">沒有圖？試用範例：</span>
       <button class="btn btn-outline btn-sm" onclick="loadSample('table')">📊 表格範例</button>
-      <button class="btn btn-outline btn-sm" onclick="loadSample('text')">📝 文字範例</button>
+      <button class="btn btn-outline btn-sm" onclick="loadSample('text')">📝 文字金額範例</button>
+      <button class="btn btn-outline btn-sm" onclick="loadSample('ocr')">📄 文字辨識範例</button>
     </div>
 
     <p class="note" id="text-tip" style="display:none; text-align:center; margin-top:10px;">💡 文字模式建議一次拍約半頁 A4，字太小容易讀錯</p>
@@ -234,6 +235,7 @@
         <button class="btn btn-ghost btn-sm" onclick="rotateImage(-1)">⟲ 左轉 90°</button>
         <button class="btn btn-ghost btn-sm" onclick="rotateImage(1)">⟳ 右轉 90°</button>
         <button class="btn btn-ghost btn-sm" onclick="setQuad(FULL_QUAD)">↺ 框選整張圖</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetAll()" title="清除圖片，回到首頁">🗑️ 清除</button>
       </div>
       <button class="btn" id="analyze-btn" onclick="runAnalyze()">🔍 辨識表格</button>
     </div>
@@ -354,6 +356,7 @@
               <button class="btn btn-outline btn-sm" id="undo-btn" style="display:none" onclick="undoLast()" title="復原上一次格子修改（Ctrl/⌘+Z）">↩︎ 復原</button>
               <button class="btn btn-outline btn-sm" onclick="copyTable()">📋 複製</button>
               <button class="btn btn-outline btn-sm" onclick="exportCsv()" title="下載 CSV（UTF-8 BOM，Excel 直接開不會亂碼）">⬇️ CSV</button>
+              <button class="btn btn-ghost btn-sm" onclick="resetAll()" title="清除圖片與辨識結果，回到首頁">🗑️ 清除</button>
               <button class="btn btn-ghost btn-sm" id="range-toggle-btn" onclick="toggleRangeBar()" aria-expanded="false" title="調整表頭列、驗算範圍與低信心門檻">⚙️ 範圍</button>
             </div>
           </div>
@@ -428,11 +431,11 @@
 
 <div id="update-bar">有新版本 <button class="btn btn-sm" onclick="applyUpdate()">立即更新</button></div>
 
-<script src="smart_total.js?v=84"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
-<script src="validator.js?v=84"></script>
-<script src="table_builder.js?v=84"></script>
-<script src="text_amounts.js?v=84"></script>
-<script src="template.js?v=84"></script>
+<script src="smart_total.js?v=85"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
+<script src="validator.js?v=85"></script>
+<script src="table_builder.js?v=85"></script>
+<script src="text_amounts.js?v=85"></script>
+<script src="template.js?v=85"></script>
 <script>
 /* =============================================================
    應用狀態
@@ -642,12 +645,7 @@ function syncAppLayout() {
 }
 
 // 模式分流：表格驗算／文字金額／文字辨識（記住上次的選擇）
-let appMode = (() => {
-  try {
-    const saved = localStorage.getItem('pcAppMode');
-    return saved === 'text' || saved === 'ocr' ? saved : 'table';
-  } catch (e) { return 'table'; }
-})();
+let appMode = 'table';   // 每次開啟都從表格驗算開始（不沿用上次的模式）
 function runAnalyze() {
   if (appMode === 'text') return analyzeText();
   if (appMode === 'ocr') return analyzePlainText();
@@ -655,7 +653,6 @@ function runAnalyze() {
 }
 function setAppMode(m) {
   appMode = m;
-  try { localStorage.setItem('pcAppMode', m); } catch (e) {}
   document.querySelectorAll('#mode-row .seg').forEach(b => {
     const active = b.dataset.mode === m;
     b.classList.toggle('on', active);
@@ -1128,7 +1125,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v84';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v85';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];
@@ -2823,6 +2820,7 @@ let batchIndex = -1;
 const SAMPLES = {
   table: { url: 'samples/table-budget.jpg', mode: 'table' },
   text: { url: 'samples/text-budget.jpg', mode: 'text' },
+  ocr: { url: 'samples/text-budget.jpg', mode: 'ocr' },
 };
 async function loadSample(key) {
   const s = SAMPLES[key];

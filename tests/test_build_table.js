@@ -345,4 +345,14 @@ for (const fn of handlers) {
   assert.ok(new RegExp(`function ${fn}\\(`).test(html), `inline handler ${fn}() 未定義`);
 }
 
+// 兩層表頭：上層「比較增減(-)」跨「金額｜%」兩欄，OCR 在格線處切成兩半 → 接回每一欄；
+// 框選邊緣切到的半截字（「凡」，字高 1/4、信心 0.49）不可併進表頭
+{
+  const fx = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "budget-two-level-header.json"), "utf8"));
+  const t = buildTable(fx.words, fx.grid).data;
+  assert.deepStrictEqual(t[0], ["年度科目", "116預算案", "115預算案", "比較增減(-)金額", "比較增減(-) %"]);
+  assert.deepStrictEqual(t[1], ["收入總計", "3,054,311", "3,017,541", "36,770", "1.22"]);
+  assert.strictEqual(t.length, 8);
+}
+
 console.log("PASS  frontend buildTable / confidence / range selection / numeric repair");

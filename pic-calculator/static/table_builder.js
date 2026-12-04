@@ -82,6 +82,14 @@
 
     if (vLines.length && !grid?.exact) words = words.flatMap(w => splitBoxAtLine(w, vLines));
 
+    // 字高不到一般字的 1/3 又低信心：多半是框選邊緣切到的半截字（「千元」只剩下緣讀成「凡」），
+    // 留著會被併進表頭
+    {
+      const hs = words.map(w => w.h).sort((a, b) => a - b);
+      const mh = hs[hs.length >> 1] || 0;
+      if (words.length >= 6) words = words.filter(w => !(w.h < mh * 0.35 && (w.score ?? 1) < 0.6));
+    }
+
     // 先記下未做歪斜旋轉前的原始字框範圍（ox1, ox2, oy1, oy2），給原圖對照使用
     const top = hLines[0];
     words = words.map(w => ({
@@ -289,6 +297,25 @@
       outRows = groups.flatMap(g => {
         if (g.length < 2 || g.filter(hasNum).length > 1) return g;
         const first = g[0];
+        // 兩層表頭：上層「比較增減(-)」橫跨下層「金額｜%」兩欄，在格線處被切成兩半
+        // （切開的兩塊緊貼在同一條線上）。下層每欄都有字時，把上層整段接到每一欄前面。
+        {
+          const below = c => g.slice(1).some(r => r.out[c]);
+          for (let c = 0; c < first.out.length - 1; c++) {
+            let e = c;
+            while (e + 1 < first.out.length && first.out[e] && first.out[e + 1]
+              && first.box[e] && first.box[e + 1]
+              && Math.abs(first.box[e].x2 - first.box[e + 1].x1) < 3) e++;
+            if (e === c) continue;
+            let ok = true;
+            for (let k = c; k <= e; k++) if (!below(k)) ok = false;
+            if (ok) {
+              const whole = first.out.slice(c, e + 1).reduce((a, t) => joinText(a, t, ''), '');
+              for (let k = c; k <= e; k++) first.out[k] = whole;
+            }
+            c = e;
+          }
+        }
         for (const r of g.slice(1)) {
           r.out.forEach((t, c) => { if (t) first.out[c] = joinText(first.out[c], t, ''); });
           r.conf.forEach((v, c) => { first.conf[c] = Math.min(first.conf[c], v); });
