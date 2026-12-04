@@ -1084,3 +1084,5 @@ table.text-amounts mark { background: #fef08a; padding: 0 2px; border-radius: 2p
   #cell-peek { left: 8px; right: 8px; bottom: 8px; width: auto; }
   #cell-peek canvas { max-height: 22vh; object-fit: contain; }
 }
+
+.sample-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 10px; }
