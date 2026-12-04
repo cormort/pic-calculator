@@ -1034,9 +1034,11 @@ table.text-amounts mark { background: #fef08a; padding: 0 2px; border-radius: 2p
   .hdr-lbl { display: none; }
   .mode-switch { order: 3; width: 100%; justify-content: center; }
   .mode-switch .seg { flex: 1; text-align: center; }
-  .drawer-panel { top: 96px; right: 8px; left: 8px; width: auto; max-height: calc(100vh - 110px); }
-  #workspace, #text-card, #ocr-card, #paste-panel, #preview-wrap { scroll-margin-top: 108px; }
-  .sel-tray { top: 96px; }
+  /* 手機上兩排的工具列約佔 100px，固定在上面會蓋住圖片與框選角點，所以跟著頁面捲走 */
+  .app-header { position: static; }
+  .drawer-panel { top: 8px; right: 8px; left: 8px; width: auto; max-height: calc(100vh - 16px); }
+  #workspace, #text-card, #ocr-card, #paste-panel, #preview-wrap { scroll-margin-top: 8px; }
+  .sel-tray { top: 0; }
 }
 
 /* =============================================================

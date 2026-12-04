@@ -380,4 +380,32 @@ assert.strictEqual(SmartTotals.isTotalLabel("本期短絀"), true);
   assert.strictEqual(V(table).checked, 0);
 }
 
+// 合計列在明細上面（預算書收支餘絀簡表）＋ 本期賸餘 ＝ 收入總計 − 支出總計
+{
+  const t = [
+    ["科目", "116預算案", "115預算案", "比較增減金額", "比較增減%"],
+    ["收入總計", "3,054,311", "3,017,541", "36,770", "1.22"],
+    ["業務收入", "2,840,509", "2,818,933", "21,576", "0.77"],
+    ["業務外收入", "213,802", "198,608", "15,194", "7.65"],
+    ["支出總計", "2,081,706", "2,138,550", "-56,844", "-2.66"],
+    ["業務成本與費用", "2,007,852", "2,057,106", "-49,254", "-2.39"],
+    ["業務外費用", "73,854", "81,444", "-7,590", "-9.32"],
+    ["本期賸餘", "972,605", "878,991", "93,614", "10.65"],
+  ];
+  const o = { parse: parseNum, tolerance, numericCols: [1, 2, 3, 4], percentCols: [4] };
+  const r = SmartTotals.evaluate(t, o);
+  assert.strictEqual(r.unconfirmed.length, 0, "合計在上不應誤報：" + JSON.stringify(r.unconfirmed));
+  assert.strictEqual(r.confirmed.length, 9, `3 個合計列 × 3 欄應全部確認，實際 ${r.confirmed.length}`);
+  // OCR 把「賸」讀成「騰」：仍要認得是合計列
+  const ocr = t.map((row) => row.slice());
+  ocr[7][0] = "本期騰餘";
+  assert.strictEqual(SmartTotals.evaluate(ocr, o).unconfirmed.length, 0, "騰餘應視同賸餘");
+  assert.ok(SmartTotals.isTotalLabel("本期騰餘"));
+  // 支出總計被改壞仍要抓得到
+  const bad = t.map((row) => row.slice());
+  bad[4][1] = "2,081,906";
+  const rb = SmartTotals.evaluate(bad, o);
+  assert.ok(rb.unconfirmed.some((h) => h.r === 4 && h.c === 1), "支出總計改壞應進未確認");
+}
+
 console.log("PASS  smart totals：16 格自動比對、錯誤偵測、負數、標籤判斷、乘法關係（單價×數量）");
