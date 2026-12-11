@@ -99,6 +99,11 @@ body {
   display: inline-block;
   vertical-align: -2px;
 }
+/* 狀態圖示的顏色（取代 ✅ ❌ ⚠️ 的彩色 emoji） */
+.ui-ico.ico-ok { color: var(--success); }
+.ui-ico.ico-err { color: var(--error); }
+.ui-ico.ico-warn { color: var(--warn); }
+.ico-label { display: inline-flex; align-items: center; gap: 6px; }
 .mode-switch {
   display: inline-flex;
   align-items: center;
@@ -657,15 +662,14 @@ body.has-content.show-intake .upload-trust { display: none; }
   padding: 10px 14px;
   font-weight: 600;
   border-radius: 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  /* block 而非 flex：訊息中間夾圖示、<strong>、按鈕時，flex 會把文字切成好幾塊、中間留大縫 */
+  display: block;
+  line-height: 1.7;
   font-size: .9rem;
-  flex-wrap: wrap;
   border: 1px solid transparent;
   border-left-width: 4px;
 }
-.summary-banner .btn { flex: 0 0 auto; white-space: nowrap; }
+.summary-banner .btn { white-space: nowrap; vertical-align: middle; margin: 2px 0; }
 .summary-banner.ok { background: #edf8f2; color: #135336; border-color: #b7e1c9; border-left-color: var(--success); }
 .summary-banner.err { background: #fdf0ef; color: #8c2320; border-color: #f3bbb8; border-left-color: var(--error); }
 .summary-banner.warn { background: #fff8eb; color: #7c4a03; border-color: #f4d695; border-left-color: var(--warn); }

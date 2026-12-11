@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=91">
+<link rel="stylesheet" href="styles.css?v=92">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -84,7 +84,7 @@
         </select>
       </div>
       <span id="quality-note" class="note">密集表格／一般拍照（建議）</span>
-      <button class="btn btn-sm" id="quality-apply-btn" style="display:none; align-self:flex-start;" onclick="applyQualityNow()">🔁 用這個精度重新辨識</button>
+      <button class="btn btn-sm" id="quality-apply-btn" style="display:none; align-self:flex-start;" onclick="applyQualityNow()"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>用這個精度重新辨識</span></button>
       <label class="check-line">
         <input type="checkbox" id="auto-analyze" checked> 選圖後自動框選並辨識
       </label>
@@ -99,7 +99,7 @@
       <div class="drawer-title">系統與版本</div>
       <span id="backend-note" class="note" title="以實際建立的 ONNX session 為準；WebGPU 失敗會自動回退 WASM">後端：OCR —／版面 —</span>
       <div class="drawer-row">
-        <button class="btn btn-outline btn-sm" onclick="checkUpdate(true)">🔄 檢查更新</button>
+        <button class="btn btn-outline btn-sm" onclick="checkUpdate(true)"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>檢查更新</span></button>
         <span id="update-status" class="note"></span>
       </div>
     </div>
@@ -140,7 +140,7 @@
 </aside>
 
 <div id="drop-overlay" aria-hidden="true">
-  <div class="drop-overlay-box">📥 放開滑鼠立即辨識圖片／PDF</div>
+  <div class="drop-overlay-box ico-label"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>放開滑鼠立即辨識圖片／PDF</span></div>
 </div>
 
 <!-- 手機/平板：透過 label 原生觸發相機拍照（避免部分手機瀏覽器擋掉 hidden input 的 JS .click()） -->
@@ -207,7 +207,7 @@
       <button class="btn btn-outline btn-sm" onclick="loadSample('text')">文字範例</button>
     </div>
 
-    <p class="note" id="text-tip" style="display:none; text-align:center; margin-top:10px;">💡 文字模式建議一次拍約半頁 A4，字太小容易讀錯</p>
+    <p class="note" id="text-tip" style="display:none; text-align:center; margin-top:10px;"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg> 文字模式建議一次拍約半頁 A4，字太小容易讀錯</p>
     <div id="model-hint-bar" class="model-hint-bar">
       <span id="model-hint-text">首次離線使用可先下載標準 OCR 模型（約 30MB）</span>
       <button class="btn btn-outline btn-sm" onclick="toggleDrawer('settings-drawer', true)">開啟下載</button>
@@ -217,7 +217,7 @@
 
   <div id="paste-panel" class="card" style="display:none;">
     <div class="card-header">
-      <span>📋 貼上文字／表格（不經 OCR 直接驗算）</span>
+      <span class="ico-label"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span>貼上文字／表格（不經 OCR 直接驗算）</span></span>
       <button class="btn-aux btn-ghost btn-sm" onclick="togglePastePanel(false)" aria-label="關閉貼上面板">✕</button>
     </div>
     <div class="card-body">
@@ -227,7 +227,7 @@
       <textarea id="paste-input" class="paste-textarea" rows="7" spellcheck="false"
         placeholder="項次&#9;科目&#9;金額&#10;1&#9;人事費&#9;548,000&#10;2&#9;業務費&#9;361,731&#10;合計&#9;&#9;909,731"></textarea>
       <div class="btn-row" style="justify-content:flex-end; margin-top:10px;">
-        <button class="btn" onclick="applyPastedText()">📊 解析並驗算</button>
+        <button class="btn" onclick="applyPastedText()"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg><span>解析並驗算</span></button>
         <button class="btn-aux btn-ghost btn-sm" onclick="togglePastePanel(false)">取消</button>
       </div>
     </div>
@@ -235,7 +235,7 @@
 
   <div id="camera-section" class="card">
     <div class="card-header">
-      <span>📷 相機取景</span>
+      <span class="ico-label"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>相機取景</span></span>
       <button class="btn btn-ghost btn-sm" onclick="stopCamera()">✕ 關閉</button>
     </div>
     <div class="card-body">
@@ -249,7 +249,7 @@
         <div class="camera-guide" aria-hidden="true"></div>
       </div>
       <div class="btn-row">
-        <button class="btn" onclick="capturePhoto()">📸 拍照擷取</button>
+        <button class="btn" onclick="capturePhoto()"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>拍照擷取</span></button>
         <button class="btn btn-outline" onclick="stopCamera()">✕ 關閉相機</button>
       </div>
       <canvas id="canvas" style="display:none;"></canvas>
@@ -258,17 +258,17 @@
 
   <!-- PDF 換頁 -->
   <div id="pdf-nav" class="pdf-nav" style="display:none">
-    <button class="btn btn-outline btn-sm" onclick="renderPdfPage(pdfPage - 1)">◀ 上一頁</button>
+    <button class="btn btn-outline btn-sm" onclick="renderPdfPage(pdfPage - 1)"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg><span>上一頁</span></button>
     <span id="pdf-page-info">第 1 / 1 頁</span>
-    <button class="btn btn-outline btn-sm" onclick="renderPdfPage(pdfPage + 1)">下一頁 ▶</button>
-    <button class="btn btn-outline btn-sm" id="pdf-all-btn" onclick="pdfAllPages()">📚 全部頁一次辨識</button>
+    <button class="btn btn-outline btn-sm" onclick="renderPdfPage(pdfPage + 1)"><span>下一頁</span><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button class="btn btn-outline btn-sm" id="pdf-all-btn" onclick="pdfAllPages()"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>全部頁一次辨識</span></button>
     <span class="pdf-hint">換頁後自動框選並辨識；匯出 CSV 會帶頁碼</span>
   </div>
 
   <!-- 框選與預覽（辨識後自動收合為單行膠囊） -->
   <div id="preview-wrap">
     <button class="btn btn-outline btn-sm" id="preview-toggle" onclick="setPreviewCollapsed(false)">
-      <span>🖼️ 調整原圖框選範圍／重辨識</span><span>展開 ▾</span>
+      <span class="ico-label"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>調整原圖框選範圍／重辨識</span></span><span>展開 ▾</span>
     </button>
     <div id="crop-wrap">
       <img id="preview-img" src="" alt="預覽" draggable="false">
@@ -304,8 +304,8 @@
   <!-- 文字金額模式（寬螢幕雙欄並排：左全文、右明細與即時總計） -->
   <div class="card" id="text-card" style="display:none;">
     <div class="card-header">
-      <span>📝 文字金額萃取與加減驗算</span>
-      <button class="btn btn-ghost btn-sm" onclick="resetAll()">🆕 清空重來</button>
+      <span class="ico-label"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>文字金額萃取與加減驗算</span></span>
+      <button class="btn btn-ghost btn-sm" onclick="resetAll()"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>清空重來</span></button>
     </div>
     <div class="card-body">
       <div class="text-split">
@@ -343,15 +343,15 @@
   <!-- 純文字辨識模式 -->
   <div class="card" id="ocr-card" style="display:none;">
     <div class="card-header">
-      <span>📄 純文字辨識結果</span>
-      <button class="btn btn-ghost btn-sm" onclick="resetAll()">🆕 清空重來</button>
+      <span class="ico-label"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span>純文字辨識結果</span></span>
+      <button class="btn btn-ghost btn-sm" onclick="resetAll()"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>清空重來</span></button>
     </div>
     <div class="card-body">
       <div class="ocr-toolbar">
         <span class="note" id="ocr-meta"></span>
         <div class="btn-row" style="margin:0; gap:6px;">
-          <button class="btn btn-sm" id="ocr-copy-btn" onclick="copyOcrText()">📋 複製全文</button>
-          <button class="btn btn-outline btn-sm" onclick="exportOcrTxt()">⬇️ 匯出 TXT</button>
+          <button class="btn btn-sm" id="ocr-copy-btn" onclick="copyOcrText()"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>複製全文</span></button>
+          <button class="btn btn-outline btn-sm" onclick="exportOcrTxt()"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>匯出 TXT</span></button>
         </div>
       </div>
       <textarea id="ocr-output" class="ocr-textarea" rows="14" oninput="updateOcrMeta()" placeholder="辨識結果會顯示在這裡，可直接編輯、複製或匯出…"></textarea>
@@ -368,11 +368,11 @@
     <div class="card" id="batch-card" style="display:none;">
       <div class="card-body" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:10px 14px;">
         <strong id="batch-title">批次</strong>
-        <button class="btn btn-outline btn-sm" onclick="batchStep(-1)">◀ 上一張</button>
-        <button class="btn btn-outline btn-sm" onclick="batchStep(1)">下一張 ▶</button>
+        <button class="btn btn-outline btn-sm" onclick="batchStep(-1)"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg><span>上一張</span></button>
+        <button class="btn btn-outline btn-sm" onclick="batchStep(1)"><span>下一張</span><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
         <span class="note" id="batch-hint"></span>
-        <button class="btn btn-sm" id="batch-run" onclick="batchRunAll()">▶ 全部辨識</button>
-        <button class="btn btn-outline btn-sm" onclick="toggleBatchSummary()">📊 批次總表</button>
+        <button class="btn btn-sm" id="batch-run" onclick="batchRunAll()"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>全部辨識</span></button>
+        <button class="btn btn-outline btn-sm" onclick="toggleBatchSummary()"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg><span>批次總表</span></button>
         <div id="batch-chips" style="display:flex; gap:6px; flex-wrap:wrap; width:100%;"></div>
       </div>
     </div>
@@ -380,8 +380,8 @@
     <!-- 批次總表 -->
     <div class="card" id="batch-summary-card" style="display:none;">
       <div class="card-header">
-        <span>📊 批次檢查總表</span>
-        <button class="btn btn-outline btn-sm" onclick="downloadBatchCsv()">⬇️ 匯出 CSV</button>
+        <span class="ico-label"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg><span>批次檢查總表</span></span>
+        <button class="btn btn-outline btn-sm" onclick="downloadBatchCsv()"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>匯出 CSV</span></button>
       </div>
       <div class="card-body" id="batch-summary-body"></div>
     </div>
@@ -483,7 +483,7 @@
         <!-- 點格子時的放大對照：桌機停駐右側，手機浮於下方 -->
         <div id="cell-peek" style="display:none">
           <div class="peek-head">
-            <span>🔍 原圖對照<span class="peek-grip" aria-hidden="true">⠿ 拖曳移動</span></span>
+            <span class="ico-label"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>原圖對照</span><span class="peek-grip" aria-hidden="true">⠿ 拖曳移動</span></span>
             <button class="btn btn-ghost btn-sm" onclick="hideCellPeek()">✕ 收起</button>
           </div>
           <canvas id="peek-canvas"></canvas>
@@ -510,11 +510,11 @@
 <div id="toast-stack" aria-live="polite" aria-atomic="true"></div>
 <div id="update-bar">有新版本 <button class="btn btn-sm" onclick="applyUpdate()">立即更新</button></div>
 
-<script src="smart_total.js?v=91"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
-<script src="validator.js?v=91"></script>
-<script src="table_builder.js?v=91"></script>
-<script src="text_amounts.js?v=91"></script>
-<script src="template.js?v=91"></script>
+<script src="smart_total.js?v=92"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
+<script src="validator.js?v=92"></script>
+<script src="table_builder.js?v=92"></script>
+<script src="text_amounts.js?v=92"></script>
+<script src="template.js?v=92"></script>
 <script>
 /* =============================================================
    應用狀態
@@ -628,6 +628,38 @@ function autoRun() {
   forceAuto = false;
   if (analyzing) analyzeQueued = true;
   else runAnalyze();
+}
+
+// 介面圖示（取代 emoji：各平台 emoji 長相不一、iOS 會變彩色大圖）。ok／err／warn 帶狀態色
+const ICONS = {
+  "ok": "<path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><polyline points=\"22 4 12 14.01 9 11.01\"/>",
+  "err": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"15\" y1=\"9\" x2=\"9\" y2=\"15\"/><line x1=\"9\" y1=\"9\" x2=\"15\" y2=\"15\"/>",
+  "warn": "<path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"/><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/>",
+  "crash": "<polygon points=\"7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\"/>",
+  "pending": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><polyline points=\"12 6 12 12 16 14\"/>",
+  "repeat": "<polyline points=\"17 1 21 5 17 9\"/><path d=\"M3 11V9a4 4 0 0 1 4-4h14\"/><polyline points=\"7 23 3 19 7 15\"/><path d=\"M21 13v2a4 4 0 0 1-4 4H3\"/>",
+  "refresh": "<polyline points=\"23 4 23 10 17 10\"/><polyline points=\"1 20 1 14 7 14\"/><path d=\"M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15\"/>",
+  "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" y1=\"3\" x2=\"12\" y2=\"15\"/>",
+  "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\"/>",
+  "bulb": "<path d=\"M9 18h6\"/><path d=\"M10 22h4\"/><path d=\"M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14\"/>",
+  "clipboard": "<path d=\"M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\"/><rect x=\"8\" y=\"2\" width=\"8\" height=\"4\" rx=\"1\"/>",
+  "copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\"/>",
+  "table": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"3\" y1=\"15\" x2=\"21\" y2=\"15\"/><line x1=\"9\" y1=\"3\" x2=\"9\" y2=\"21\"/>",
+  "camera": "<path d=\"M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/>",
+  "layers": "<polygon points=\"12 2 2 7 12 12 22 7 12 2\"/><polyline points=\"2 17 12 22 22 17\"/><polyline points=\"2 12 12 17 22 12\"/>",
+  "image": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\"/><polyline points=\"21 15 16 10 5 21\"/>",
+  "dollar": "<line x1=\"12\" y1=\"2\" x2=\"12\" y2=\"22\"/><path d=\"M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>",
+  "file": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/><line x1=\"8\" y1=\"13\" x2=\"16\" y2=\"13\"/><line x1=\"8\" y1=\"17\" x2=\"13\" y2=\"17\"/>",
+  "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"/>",
+  "layout": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><line x1=\"3\" y1=\"9\" x2=\"21\" y2=\"9\"/><line x1=\"9\" y1=\"21\" x2=\"9\" y2=\"9\"/>",
+  "tool": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>",
+  "play": "<polygon points=\"6 4 20 12 6 20 6 4\"/>",
+  "pause": "<rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/><rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"/>",
+  "stop": "<rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"/>"
+};
+const ICON_TONE = { ok: ' ico-ok', err: ' ico-err', warn: ' ico-warn', crash: ' ico-err' };
+function ico(name) {
+  return `<svg class="ui-ico${ICON_TONE[name] || ''}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
 }
 
 // 非阻塞 Toast 通知（取代原生 alert）
@@ -779,10 +811,10 @@ function setAppMode(m) {
   if (analyzeLbl) analyzeLbl.textContent = m === 'text' ? '辨識文字萃取金額' : m === 'ocr' ? '辨識純文字' : '辨識表格';
   const tipEl = document.getElementById('text-tip');
   if (m === 'text') {
-    tipEl.textContent = '💡 文字模式建議一次拍約半頁 A4，字太小容易讀錯';
+    tipEl.innerHTML = `${ico('bulb')} 文字模式建議一次拍約半頁 A4，字太小容易讀錯`;
     tipEl.style.display = 'block';
   } else if (m === 'ocr') {
-    tipEl.textContent = '💡 文字辨識適用印刷體橫書，建議光線充足、字體清晰';
+    tipEl.innerHTML = `${ico('bulb')} 文字辨識適用印刷體橫書，建議光線充足、字體清晰`;
     tipEl.style.display = 'block';
   } else {
     tipEl.style.display = 'none';
@@ -1244,7 +1276,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v91';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v92';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];
@@ -1419,7 +1451,7 @@ async function checkModels() {
   if (!box || !self.caches) return;
   const states = await Promise.all(Object.keys(OCR_QUALITY_INFO).map(async q => [q, !(await missingModels(q)).length]));
   box.innerHTML = states.map(([q, ok]) => `<button class="btn ${ok ? 'btn-ghost' : 'btn-outline'} btn-sm" data-q="${q}" onclick="downloadModels('${q}', this)"${ok ? ' disabled' : ''}>`
-    + `${ok ? `✓ ${OCR_QUALITY_INFO[q].label} 已快取` : `⬇ ${OCR_QUALITY_INFO[q].label}（${OCR_QUALITY_INFO[q].size}）下載`}</button>`).join('');
+    + `${ok ? `✓ ${OCR_QUALITY_INFO[q].label} 已快取` : `${ico('download')} ${OCR_QUALITY_INFO[q].label}（${OCR_QUALITY_INFO[q].size}）下載`}</button>`).join('');
   const curOk = states.some(([q, ok]) => q === ocrQuality && ok);
   const anyOk = states.some(([, ok]) => ok);
   const dismissed = (() => { try { return localStorage.getItem('pcHideModelHint') === '1'; } catch (err) { return false; } })();
@@ -1465,7 +1497,7 @@ async function downloadModels(q, btn) {
     }
     note.textContent = `✓ ${OCR_QUALITY_INFO[q].label}模型已下載，可離線辨識`;
   } catch (err) {
-    note.textContent = String(err.message).startsWith('存檔失敗') ? `❌ ${err.message}` : `❌ 下載失敗（${err.message || err}），請換個網路再按一次`;
+    note.innerHTML = ico('err') + ' ' + escapeHtml(String(err.message).startsWith('存檔失敗') ? err.message : `下載失敗（${err.message || err}），請換個網路再按一次`);
   }
   checkModels();
 }
@@ -1561,34 +1593,34 @@ async function analyzeImage() {
     lastGridWeak = vLines < 3 || hLines < 3;
     const textLayerNote = fromTextLayer
       ? (pendingText?.suspect
-        ? `　⚠️ 本頁取自 <strong>PDF 文字層</strong>，但這個文字層${pendingText.suspect}，請逐格核對。`
-        : `　📄 本頁取自 <strong>PDF 文字層</strong>（向量文字，未經 OCR 辨識，內容就是原檔的字）。`)
+        ? `　${ico('warn')} 本頁取自 <strong>PDF 文字層</strong>，但這個文字層${pendingText.suspect}，請逐格核對。`
+        : `　${ico('file')} 本頁取自 <strong>PDF 文字層</strong>（向量文字，未經 OCR 辨識，內容就是原檔的字）。`)
         + ' <button class="btn btn-outline btn-sm" onclick="setTextLayer(false)">改用 OCR 辨識</button>　'
       : '';
     // 這一頁有文字層但沒用（可疑而自動略過，或使用者自己切到 OCR）：說明原因、給回頭路
     const layerSkipNote = pendingText && !fromTextLayer
-      ? `　📄 這一頁有 PDF 文字層${pendingText.suspect ? `，但${pendingText.suspect}，已改用 OCR` : '，目前用 OCR 辨識'}。`
+      ? `　${ico('file')} 這一頁有 PDF 文字層${pendingText.suspect ? `，但${pendingText.suspect}，已改用 OCR` : '，目前用 OCR 辨識'}。`
         + ' <button class="btn btn-outline btn-sm" onclick="setTextLayer(true)">改用文字層</button>'
       : '';
     const gridNote = lastGridWeak
       ? (structured
-        ? `　📐 幾乎沒有內部格線（直線 ${vLines} 條、橫線 ${hLines} 條），已改用<strong>表格結構模型</strong>`
+        ? `　${ico('layout')} 幾乎沒有內部格線（直線 ${vLines} 條、橫線 ${hLines} 條），已改用<strong>表格結構模型</strong>`
           + `定位格子（模型給 ${structured.cells} 個格子）。仍請掃一眼欄位有沒有對齊。`
-        : `　⚠️ 幾乎沒有偵測到內部格線（直線 ${vLines} 條、橫線 ${hLines} 條），`
+        : `　${ico('warn')} 幾乎沒有偵測到內部格線（直線 ${vLines} 條、橫線 ${hLines} 條），`
           + '欄位對位很可能整批錯開。<strong>建議</strong>：改成有格線的截圖，'
           + '或把表格四角框緊一點再辨識一次。')
       : '';
     const lowCount = lowConfidenceCount();
-    const lowNote = lowCount ? `　⚠️ ${lowCount} 格低信心（橘線），請按「🔎 核對低信心」逐格確認。` : '';
-    const fixNote = cellRepairs.size ? `　🔧 ${cellRepairs.size} 格已自動整理（虛線標示，游標移上去看原辨識）。` : '';
+    const lowNote = lowCount ? `　${ico('warn')} ${lowCount} 格低信心（橘線），請按「${ico('search')} 待核對」逐格確認。` : '';
+    const fixNote = cellRepairs.size ? `　${ico('tool')} ${cellRepairs.size} 格已自動整理（虛線標示，游標移上去看原辨識）。` : '';
     const retryBtn = (blurry || lowCount > 3) && ocrQuality === 'tiny'
-      ? ' <button class="btn btn-warn btn-sm" onclick="retryStandardModel()">🔁 改用標準模型重辨識</button>' : '';
+      ? ' <button class="btn btn-warn btn-sm" onclick="retryStandardModel()">' + ico('repeat') + '<span>改用標準模型重辨識</span></button>' : '';
     renderSummary(blurry
       ? {
         kind: 'warn',
         text: scannedPdfPage
-          ? `⚠️ 這一頁是<strong>掃描影像</strong>（沒有文字層），以 ${tierLabel} 模型辨識（信心 ${Math.round(ocrConfidence * 100)}%），解析度偏低時數字容易錯。<strong>建議</strong>：改用單頁高解析截圖，或先確認原檔有沒有電子版。${size}。${lowNote}${fixNote}${retryBtn}${gridNote}${layerSkipNote}`
-          : `⚠️ 圖片解析度太低或太模糊（${tierLabel}模型，辨識信心 ${Math.round(ocrConfidence * 100)}%），以下數字很可能有錯，請改用原始檔或放大後再截圖。${size}。${lowNote}${fixNote}${retryBtn}${gridNote}${layerSkipNote}`,
+          ? `${ico('warn')} 這一頁是<strong>掃描影像</strong>（沒有文字層），以 ${tierLabel} 模型辨識（信心 ${Math.round(ocrConfidence * 100)}%），解析度偏低時數字容易錯。<strong>建議</strong>：改用單頁高解析截圖，或先確認原檔有沒有電子版。${size}。${lowNote}${fixNote}${retryBtn}${gridNote}${layerSkipNote}`
+          : `${ico('warn')} 圖片解析度太低或太模糊（${tierLabel}模型，辨識信心 ${Math.round(ocrConfidence * 100)}%），以下數字很可能有錯，請改用原始檔或放大後再截圖。${size}。${lowNote}${fixNote}${retryBtn}${gridNote}${layerSkipNote}`,
       }
       : fromTextLayer
         ? { kind: 'info', text: `讀取完成 — ${size}。${textLayerNote}${fixNote}請點擊欄號或列號進行驗算。` }
@@ -1611,7 +1643,7 @@ async function analyzeImage() {
   } catch (err) {
     if (currentFile !== file) { stale = true; return; }   // 上一張的錯誤，不要顯示在新的這張
     document.getElementById('template-note').style.display = 'none';
-    document.getElementById('summary').innerHTML = `<div class="summary-banner err">❌ ${escapeHtml(err.message)}</div>`;
+    document.getElementById('summary').innerHTML = `<div class="summary-banner err">${ico('err')} ${escapeHtml(err.message)}</div>`;
     ws.style.display = 'block';
     openInputBar(false);
     syncAppLayout();
@@ -1652,7 +1684,7 @@ function renderTextAmounts() {
     <td><button type="button" class="sign-btn ${signCls[s]}" onclick="cycleTextSign(${i})" title="點擊切換：加 → 減 → 不計" aria-label="${signLabel[s]}">${signTxt[s]}</button></td>
     <td>${i + 1}</td>
     <td contenteditable="true" title="點一下直接修正，離開後重算" style="cursor:text;" onblur="editTextItem(${i}, this)">${highlightAmount(it.text)}</td>
-    <td style="text-align:right; white-space:nowrap; font-weight:${s ? 700 : 400};">${it.value === null ? '⚠️ 無法解析' : fmtNum(it.value)}</td></tr>`; }).join('');
+    <td style="text-align:right; white-space:nowrap; font-weight:${s ? 700 : 400};">${it.value === null ? `${ico('warn')} 無法解析` : fmtNum(it.value)}</td></tr>`; }).join('');
   const sum = shown.reduce((a, i) => a + (textItems[i].value || 0) * textSigns[i], 0);
   document.getElementById('text-sum').textContent =
     `顯示 ${shown.length}／${textItems.length} 筆，計入 ${shown.filter(i => textSigns[i]).length} 筆，合計 ${fmtNum(sum)} 元`;
@@ -1860,9 +1892,9 @@ function copyOcrText() {
   if (!text) return;
   const done = () => {
     if (!btn) return;
-    const orig = btn.textContent;
-    btn.textContent = '✅ 已複製';
-    setTimeout(() => { btn.textContent = orig; }, 1500);
+    const orig = btn.innerHTML;
+    btn.innerHTML = `${ico('ok')}<span>已複製</span>`;
+    setTimeout(() => { btn.innerHTML = orig; }, 1500);
   };
   if (navigator.clipboard?.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(() => {
@@ -1912,7 +1944,7 @@ async function ocrAllPdfPages() {
   spinner.style.display = 'flex';
   document.getElementById('analyze-btn').disabled = true;
   if (qualityEl) qualityEl.disabled = true;
-  if (allBtn) allBtn.textContent = '⏹ 停止辨識';
+  if (allBtn) allBtn.innerHTML = `${ico('stop')}<span>停止辨識</span>`;
 
   const sections = [];
   let ocrConfSum = 0, ocrPageCount = 0, textLayerCount = 0;
@@ -1973,7 +2005,7 @@ async function ocrAllPdfPages() {
     spinner.style.display = 'none';
     document.getElementById('analyze-btn').disabled = false;
     if (qualityEl) qualityEl.disabled = false;
-    if (allBtn) allBtn.textContent = '📚 全部頁一次辨識';
+    if (allBtn) allBtn.innerHTML = `${ico('layers')}<span>全部頁一次辨識</span>`;
   }
 }
 
@@ -2272,7 +2304,7 @@ function commitEditingCell() {
   if (td?.matches?.('#data-table td[contenteditable]')) { onCellEdit(td); td.blur(); }
 }
 
-const OP_FULL_MSG = '⚠️ 乘除只能選 3 個（被乘數、乘數、積／被除數、除數、商）。點托盤上的項目可取消。';
+const OP_FULL_MSG = ico('warn') + ' 乘除只能選 3 個（被乘數、乘數、積／被除數、除數、商）。點托盤上的項目可取消。';
 function onColClick(c, ev) {
   commitEditingCell();
   clearSmart();   // 手動選取時改用驗算角色
@@ -2766,26 +2798,26 @@ function renderSmartNote() {
     const how = implicit === 'max' ? '最大值那一列'
       : implicit === 'mixed' ? '下方/最大值的合計列'
       : '最後一列';
-    html = `✅ <strong>自動驗算：${how}等於上方各列加總</strong>（${confirmed.length} 欄相符）。`
+    html = `${ico('ok')} <strong>自動驗算：${how}等於上方各列加總</strong>（${confirmed.length} 欄相符）。`
       + (implicit === 'max'
         ? '這張表沒有「合計／小計／總計／賸餘／短絀」這類標籤，所以用<strong>數值最大的那一列</strong>當合計列。'
         : '')
       + '可直接修改數字或點欄/列手動調整。';
   } else if (!totalRows.length) {
     kind = 'warn';
-    html = '⚠️ <strong>尚未驗算</strong>：找不到「合計/小計/總計/總額」列。'
+    html = ico('warn') + ' <strong>尚未驗算</strong>：找不到「合計/小計/總計/總額」列。'
       + (smartSuspects.length ? '下面有幾列看起來就是合計，確認一下就好。' : '請點欄號或列號手動驗算。');
   } else if (checked === 0) {
     kind = 'warn';
-    html = `⚠️ <strong>尚未驗算</strong>：找到 ${totalRows.length} 個合計列，但沒有可試算的數字。請點欄號或列號手動驗算。`;
+    html = `${ico('warn')} <strong>尚未驗算</strong>：找到 ${totalRows.length} 個合計列，但沒有可試算的數字。請點欄號或列號手動驗算。`;
   } else {
     kind = unconfirmed.length ? 'err' : 'ok';
     html = (unconfirmed.length
-        ? `❌ <strong>自動驗算：${unconfirmed.length} 格合計不符</strong>，另 ${confirmed.length} 格相符`
-        : `✅ <strong>自動驗算：${confirmed.length} 格合計全部相符</strong>`)
+        ? `${ico('err')} <strong>自動驗算：${unconfirmed.length} 格合計不符</strong>，另 ${confirmed.length} 格相符`
+        : `${ico('ok')} <strong>自動驗算：${confirmed.length} 格合計全部相符</strong>`)
       + `（共 ${totalRows.length} 個合計列）。可直接修改數字或點欄/列手動調整。`;
     if (smartInfo.hier) {
-      html += '<div class="chip-note" style="margin-top:4px">📐 依科目縮排做<strong>層級驗算</strong>：'
+      html += '<div class="chip-note" style="margin-top:4px">' + ico('layout') + ' 依科目縮排做<strong>層級驗算</strong>：'
         + '上層科目＝下層加總、賸餘／餘額＝同層各列加減。'
         + (smartInfo.joined ? `已和第 ${smartInfo.joined.join('、')} 頁<strong>接起來一起驗</strong>。` : '')
         + (smartInfo.borrowed ? `這一頁沒有科目欄，科目沿用<strong>第 ${smartInfo.borrowed} 頁</strong>（逐列對應）。` : '')
@@ -2813,11 +2845,11 @@ function renderSmartNote() {
     const names = [...new Set(v.checks.map(x => x.text))];
     if (kind === 'warn') { html = ''; kind = 'ok'; }   // 憑證沒有「合計列」很正常，別顯示「尚未驗算」
     if (!v.failed.length) {
-      html += `<div${html ? ' class="chip-note" style="margin-top:4px"' : ''}>✅ <strong>憑證驗算</strong>：`
+      html += `<div${html ? ' class="chip-note" style="margin-top:4px"' : ''}>${ico('ok')} <strong>憑證驗算</strong>：`
         + `${names.map(escapeHtml).join('、')}，${v.checked} 項全部相符。</div>`;
     } else {
       kind = 'err';
-      html += `<div style="margin-top:6px"><strong>❌ 憑證驗算：${v.failed.length}/${v.checked} 項不符</strong></div>`
+      html += `<div style="margin-top:6px">${ico('err')} <strong>憑證驗算：${v.failed.length}/${v.checked} 項不符</strong></div>`
         + '<ul class="smart-actions">' + v.failed.slice(0, 6).map(x =>
           `<li>${escapeHtml(x.text)}：第 ${x.r + 1} 列／第 ${x.c + 1} 欄寫 ${fmtNum(x.actual)}，應為 ${fmtNum(x.expected)}`
           + ` <button class="btn btn-ghost btn-sm" onclick="jumpToCell(${x.r}, ${x.c})">跳到這格</button></li>`).join('') + '</ul>'
@@ -2828,10 +2860,10 @@ function renderSmartNote() {
   if (smartMultiply && smartMultiply.checked) {
     const m = smartMultiply, n = m.checked;
     if (!m.failed.length) {
-      html += `<div class="chip-note" style="margin-top:4px">✅ 乘法驗算：${n} 列「單價 × 數量 ＝ 金額」全部相符。</div>`;
+      html += `<div class="chip-note" style="margin-top:4px">${ico('ok')} 乘法驗算：${n} 列「單價 × 數量 ＝ 金額」全部相符。</div>`;
     } else {
       kind = 'err';
-      html += `<div style="margin-top:6px"><strong>❌ 乘法驗算：${m.failed.length}/${n} 列「單價 × 數量」不等於金額</strong></div>`;
+      html += `<div style="margin-top:6px">${ico('err')} <strong>乘法驗算：${m.failed.length}/${n} 列「單價 × 數量」不等於金額</strong></div>`;
       const items = m.failed.slice(0, 4).map(f => {
         const lbl = SmartTotals.rowLabel(tableData[f.r], Validator._num) || `第 ${f.r + 1} 列`;
         const alts = [];
@@ -2877,7 +2909,7 @@ function renderSmartNote() {
   }
   el.className = 'summary-banner ' + kind;
   el.innerHTML = `<div>${html}${extra.join('')}</div>`;
-  el.style.display = 'flex';
+  el.style.display = 'block';
 }
 
 /* =============================================================
@@ -2927,13 +2959,13 @@ function applyTemplate() {
       kind = 'warn';
       html = skipped + '請重新點列號。';
     } else {
-      html = `🔁 已沿用上一張的驗算設定：${parts.join('；')}。${skipped}`
+      html = `${ico('repeat')} 已沿用上一張的驗算設定：${parts.join('；')}。${skipped}`
         + ' <button class="btn btn-ghost btn-sm" onclick="discardTemplate()">不要沿用</button>';
     }
   }
   el.className = 'summary-banner ' + kind;
   el.innerHTML = html;
-  el.style.display = 'flex';
+  el.style.display = 'block';
 }
 
 function discardTemplate() {
@@ -2969,7 +3001,7 @@ function validate() {
     if (selReady('row')) jobs.push({ mode: 'vertical_row', selectedIndices: selIndices('row'), selectedSigns: selSigns('row') });
   }
   if (!jobs.length) {
-    renderSummary({ kind: 'warn', text: '⚠️ 請至少選 2 個欄或 2 個列（1 個加項＋1 個合計），或把「驗算方向」改成自動。' });
+    renderSummary({ kind: 'warn', text: ico('warn') + ' 請至少選 2 個欄或 2 個列（1 個加項＋1 個合計），或把「驗算方向」改成自動。' });
     return;
   }
 
@@ -3000,7 +3032,7 @@ function validate() {
     ? `　另有 ${smartUnparsed.length} 格看不出是數字，已排除在驗算外（紅虛線）。` : '';
   const errs = list.filter(e => !e.ok);
   if (errs.length > 0) {
-    renderSummary({ kind: 'err', text: `❌ 發現 ${errs.length} 個錯誤（${direction}驗算），差異總額 ${totalDiff.toLocaleString(undefined,{maximumFractionDigits:2})}${parsedNote}` });
+    renderSummary({ kind: 'err', text: `${ico('err')} 發現 ${errs.length} 個錯誤（${direction}驗算），差異總額 ${totalDiff.toLocaleString(undefined,{maximumFractionDigits:2})}${parsedNote}` });
     const box = document.getElementById('error-list');
     box.innerHTML = errs.map(e => `<li><button type="button" class="err-item-btn" onclick="jumpToCell(${e.row}, ${e.col})"><span class="err-item-main"><span class="err-item-dot" aria-hidden="true"></span><span>${escapeHtml(e.message)}</span></span><span class="err-item-go" aria-hidden="true">定位 →</span></button></li>`).join('');
     const badge = document.getElementById('error-count-badge');
@@ -3008,8 +3040,8 @@ function validate() {
     document.getElementById('error-card').style.display = 'block';
   } else {
     const okCount = Array.from(Validator.errors.values()).filter(e => e.ok).length;
-    if (okCount > 0) renderSummary({ kind: 'ok', text: `✅ 驗算正確（${direction}）— 共確認 ${okCount} 個合計值${parsedNote}` });
-    else renderSummary({ kind: 'warn', text: `⚠️ 驗算完成但沒有可核對的合計（${direction}）。請確認選取，或改「驗算方向」。` });
+    if (okCount > 0) renderSummary({ kind: 'ok', text: `${ico('ok')} 驗算正確（${direction}）— 共確認 ${okCount} 個合計值${parsedNote}` });
+    else renderSummary({ kind: 'warn', text: `${ico('warn')} 驗算完成但沒有可核對的合計（${direction}）。請確認選取，或改「驗算方向」。` });
     document.getElementById('error-card').style.display = 'none';
   }
   syncToolbarState();
@@ -3269,8 +3301,8 @@ function renderBatchSummary() {
   const warn = done.filter(r => r.status === 'warn' || r.status === 'error').length;
   const html = rows.map(r => {
     const s = r.stats || {};
-    const icon = r.status === 'ok' ? '✅' : r.status === 'bad' ? '❌' : r.status === 'warn' ? '⚠️'
-      : r.status === 'error' ? '💥' : '⏳';
+    const icon = ico(r.status === 'ok' ? 'ok' : r.status === 'bad' ? 'err' : r.status === 'warn' ? 'warn'
+      : r.status === 'error' ? 'crash' : 'pending');
     const diff = s.diff ? fmtNum(Math.round(s.diff)) : '';
     return `<tr>
       <td style="text-align:center">${r.no}</td>
@@ -3286,7 +3318,7 @@ function renderBatchSummary() {
   }).join('');
   body.innerHTML = `
     <p class="hint" style="margin-bottom:8px">
-      共 ${rows.length} 張：已處理 ${done.length} 張（✅ ${ok}　❌ ${bad}　⚠️/💥 ${warn}），
+      共 ${rows.length} 張：已處理 ${done.length} 張（${ico('ok')} ${ok}　${ico('err')} ${bad}　${ico('warn')}／${ico('crash')} ${warn}），
       還有 ${rows.length - done.length} 張沒處理。點列表上的晶片可以跳到該張修正。
     </p>
     <div style="overflow:auto">
@@ -3320,15 +3352,15 @@ function renderBatchBar() {
   const ok = batch.filter(b => b.status === 'ok').length;
   const bad = batch.filter(b => b.status === 'bad').length;
   const todo = batch.filter(b => b.status === 'pending').length;
-  document.getElementById('batch-title').textContent = `📚 批次 ${batch.length} 張`;
-  document.getElementById('batch-run').textContent = batchRunning ? '⏸ 停止' : '▶ 全部辨識';
+  document.getElementById('batch-title').innerHTML = `${ico('layers')} 批次 ${batch.length} 張`;
+  document.getElementById('batch-run').innerHTML = batchRunning ? `${ico('pause')}<span>停止</span>` : `${ico('play')}<span>全部辨識</span>`;
   document.getElementById('batch-run').style.display = todo || batchRunning ? '' : 'none';
-  document.getElementById('batch-hint').textContent =
-    `目前第 ${batchIndex + 1} 張　✅ ${ok}　❌ ${bad}${todo ? `　待處理 ${todo}` : ''}　`
+  document.getElementById('batch-hint').innerHTML =
+    `目前第 ${batchIndex + 1} 張　${ico('ok')} ${ok}　${ico('err')} ${bad}${todo ? `　待處理 ${todo}` : ''}　`
     + '（同一格式的表格會沿用上一張的驗算設定）';
   document.getElementById('batch-chips').innerHTML = batch.map((b, i) => {
-    const icon = b.status === 'ok' ? '✅' : b.status === 'bad' ? '❌'
-      : b.status === 'warn' ? '⚠️' : b.status === 'error' ? '💥' : '⏳';
+    const icon = ico(b.status === 'ok' ? 'ok' : b.status === 'bad' ? 'err'
+      : b.status === 'warn' ? 'warn' : b.status === 'error' ? 'crash' : 'pending');
     const active = i === batchIndex ? ' style="outline:2px solid var(--primary);"' : '';
     return `<button class="chip"${active} onclick="batchJump(${i})" title="${escapeHtml(b.name)}">`
       + `${icon} ${i + 1}</button>`;
@@ -3379,8 +3411,8 @@ function applyTable(grid, opts = {}) {
   openInputBar(false);
   syncAppLayout();
   const size = `共 ${tableData.length} 列 × ${Math.max(...tableData.map(r => r.length))} 欄`;
-  const fixNote = cellRepairs.size ? `　🔧 ${cellRepairs.size} 格已自動整理（虛線標示）。` : '';
-  const source = opts.source === 'paste' ? '📋 貼上的文字（未經辨識，內容就是原文）' : (opts.source || '');
+  const fixNote = cellRepairs.size ? `　${ico('tool')} ${cellRepairs.size} 格已自動整理（虛線標示）。` : '';
+  const source = opts.source === 'paste' ? ico('clipboard') + ' 貼上的文字（未經辨識，內容就是原文）' : (opts.source || '');
   renderSummary({ kind: 'info', text: `讀取完成 — ${size}。${source ? '　' + source + '。' : ''}${fixNote}請點擊欄號或列號進行驗算。` });
   renderTable();
   renderReviewButton();
@@ -3462,7 +3494,7 @@ function selectCellText(td) {
 function reviewLowConfidence() {
   const list = reviewQueue();
   if (!list.length) {
-    renderSummary({ kind: 'ok', text: '✅ 沒有需要核對的格子了。' });
+    renderSummary({ kind: 'ok', text: ico('ok') + ' 沒有需要核對的格子了。' });
     renderReviewButton();
     return;
   }
@@ -3565,11 +3597,11 @@ document.addEventListener('keydown', ev => {
 
 // 複製成 TSV：直接貼進 Excel／Google 試算表對帳
 async function copyTable() {
-  if (!tableData.length) { renderSummary({ kind: 'warn', text: '⚠️ 還沒有辨識結果可以複製。' }); return; }
+  if (!tableData.length) { renderSummary({ kind: 'warn', text: ico('warn') + ' 還沒有辨識結果可以複製。' }); return; }
   const tsv = tableData.map(row => row.map(v => String(v ?? '').replace(/\t/g, ' ')).join('\t')).join('\n');
   try {
     await navigator.clipboard.writeText(tsv);
-    renderSummary({ kind: 'ok', text: `✅ 已複製 ${tableData.length} 列，可直接貼到 Excel／Google 試算表。` });
+    renderSummary({ kind: 'ok', text: `${ico('ok')} 已複製 ${tableData.length} 列，可直接貼到 Excel／Google 試算表。` });
   } catch (err) {
     const ta = document.createElement('textarea');
     ta.value = tsv;
@@ -3577,8 +3609,8 @@ async function copyTable() {
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); renderSummary({ kind: 'ok', text: '✅ 已複製表格（TSV）。' }); }
-    catch (err2) { renderSummary({ kind: 'err', text: '❌ 這個瀏覽器不允許自動複製，請手動選取表格。' }); }
+    try { document.execCommand('copy'); renderSummary({ kind: 'ok', text: ico('ok') + ' 已複製表格（TSV）。' }); }
+    catch (err2) { renderSummary({ kind: 'err', text: ico('err') + ' 這個瀏覽器不允許自動複製，請手動選取表格。' }); }
     document.body.removeChild(ta);
   }
 }
@@ -3586,7 +3618,7 @@ async function copyTable() {
 // 匯出 CSV 檔：TSV 貼進 Excel 很方便，但要留存、寄給別人或再匯入系統就需要檔案。
 // 加 UTF-8 BOM —— 沒有它 Excel（繁中 Windows）開起來中文會變亂碼。
 function exportCsv() {
-  if (!tableData.length) { renderSummary({ kind: 'warn', text: '⚠️ 還沒有辨識結果可以匯出。' }); return; }
+  if (!tableData.length) { renderSummary({ kind: 'warn', text: ico('warn') + ' 還沒有辨識結果可以匯出。' }); return; }
   const csv = '\ufeff' + tableData.map(row => row.map(csvSafeCell).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
@@ -3599,7 +3631,7 @@ function exportCsv() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  renderSummary({ kind: 'ok', text: `✅ 已匯出 ${tableData.length} 列 CSV。` });
+  renderSummary({ kind: 'ok', text: `${ico('ok')} 已匯出 ${tableData.length} 列 CSV。` });
 }
 
 // 快速模式信心偏低時，一鍵改用標準模型重跑（不必自己回頭找下拉選單）
