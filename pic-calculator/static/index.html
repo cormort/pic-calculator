@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=84">
+<link rel="stylesheet" href="styles.css?v=85">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -51,6 +51,8 @@
   </div>
 </header>
 
+<!-- 抽屜開著時蓋住頁面：點外面只負責關抽屜，不會順便點到底下的格子或按鈕 -->
+<div id="drawer-backdrop" onclick="closeDrawers()"></div>
 <aside id="settings-drawer" class="drawer-panel" aria-label="辨識設定與模型">
   <div class="drawer-head">
     <span>⚙️ 辨識設定與模型</span>
@@ -67,6 +69,7 @@
         </select>
       </div>
       <span id="quality-note" class="note">密集表格／一般拍照（建議）</span>
+      <button class="btn btn-sm" id="quality-apply-btn" style="display:none; align-self:flex-start;" onclick="applyQualityNow()">🔁 用這個精度重新辨識</button>
       <label class="check-line">
         <input type="checkbox" id="auto-analyze" checked> 選圖後自動框選並辨識
       </label>
@@ -408,7 +411,7 @@
         <!-- 點格子時的放大對照：桌機停駐右側，手機浮於下方 -->
         <div id="cell-peek" style="display:none">
           <div class="peek-head">
-            <span>🔍 原圖對照</span>
+            <span>🔍 原圖對照<span class="peek-grip" aria-hidden="true">⠿ 拖曳移動</span></span>
             <button class="btn btn-ghost btn-sm" onclick="hideCellPeek()">✕ 收起</button>
           </div>
           <canvas id="peek-canvas"></canvas>
@@ -428,11 +431,11 @@
 
 <div id="update-bar">有新版本 <button class="btn btn-sm" onclick="applyUpdate()">立即更新</button></div>
 
-<script src="smart_total.js?v=84"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
-<script src="validator.js?v=84"></script>
-<script src="table_builder.js?v=84"></script>
-<script src="text_amounts.js?v=84"></script>
-<script src="template.js?v=84"></script>
+<script src="smart_total.js?v=85"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
+<script src="validator.js?v=85"></script>
+<script src="table_builder.js?v=85"></script>
+<script src="text_amounts.js?v=85"></script>
+<script src="template.js?v=85"></script>
 <script>
 /* =============================================================
    應用狀態
@@ -554,6 +557,7 @@ function closeDrawers() {
   ['settings-drawer', 'help-drawer'].forEach(id => document.getElementById(id)?.classList.remove('open'));
   document.getElementById('settings-btn')?.setAttribute('aria-expanded', 'false');
   document.getElementById('help-btn')?.setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('drawer-open');
 }
 function toggleDrawer(id, force) {
   const el = document.getElementById(id);
@@ -562,6 +566,7 @@ function toggleDrawer(id, force) {
   closeDrawers();
   if (willOpen) {
     el.classList.add('open');
+    document.body.classList.add('drawer-open');
     const btnId = id === 'settings-drawer' ? 'settings-btn' : 'help-btn';
     document.getElementById(btnId)?.setAttribute('aria-expanded', 'true');
   }
@@ -1128,7 +1133,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v84';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v85';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];
@@ -1270,6 +1275,9 @@ function setOcrQuality(q) {
   const note = document.getElementById('quality-note');
   const suffix = tableData.length ? '；請按「辨識表格」套用' : '';
   if (note) note.textContent = (q === 'tiny' ? '最快；適合清楚截圖' : '密集表格／一般拍照（建議）') + suffix;
+  // 已有表格時：在抽屜裡直接重跑，不必關抽屜再回頭找「辨識表格」
+  const applyBtn = document.getElementById('quality-apply-btn');
+  if (applyBtn) applyBtn.style.display = tableData.length && appMode === 'table' ? '' : 'none';
   const st = document.getElementById('spinner-text');
   if (st) st.textContent = `已切換為${OCR_QUALITY_INFO[q].label}模型，下次辨識會載入（約 ${OCR_QUALITY_INFO[q].size}）…`;
   checkModels();
@@ -2335,33 +2343,101 @@ function showCellPeek(r, c) {
   positionCellPeek();
 }
 
-/* 手機：螢幕鍵盤（輸入法）打開時，看得到的範圍（visualViewport）只剩一小塊。
- * 以前依格子在上／下半部把面板放另一側，鍵盤一開格子常落在面板底下被遮住。
- * 改成面板固定貼在看得到範圍的頂端，格子若被蓋到就把頁面往下捲到面板下方。桌機維持右下角。 */
-function positionCellPeek() {
+/* 平板與手機（<1080px）：面板浮在表格上。原本平板固定右下角、手機固定頂端，一點格子編輯就可能蓋到那一格，
+ * 手機頂端那塊還會蓋住「設定」等按鈕。改成貼在那一格正上方（放不下才放下方），箭頭指著那一格：只蓋別列。
+ * 上下都放不下（鍵盤打開、看得到的範圍很小）才退回舊作法：貼在看得到範圍的頂端，把格子捲到面板下方。
+ * 桌機（≥1080px）停在右側欄，不動。 */
+function positionCellPeek(opts) {
   const panel = document.getElementById('cell-peek');
-  if (!panel || panel.style.display === 'none') return;
+  if (!panel || panel.style.display === 'none' || panel.dataset.dragged) return;   // 使用者拖過：留在原地
   const vv = window.visualViewport;
-  if (!vv || !matchMedia('(max-width: 600px)').matches) { panel.style.top = panel.style.bottom = ''; return; }
   const [r, c] = peekKey.split(',');
   const td = document.querySelector(`#data-table td[data-r="${r}"][data-c="${c}"]`);
+  const floating = matchMedia('(max-width: 1079px)').matches;
+  if (td && floating && anchorCellPeek(panel, td)) return;
+  panel.classList.remove('peek-anchored', 'peek-below');
+  panel.style.left = panel.style.right = '';
+  if (!vv || !floating) { panel.style.top = panel.style.bottom = ''; return; }
   panel.style.bottom = 'auto';
   panel.style.top = (vv.offsetTop + 8) + 'px';
   const rect = td?.getBoundingClientRect();
   const panelBottom = vv.offsetTop + 8 + panel.offsetHeight + 8;
-  // 只在正在編輯這格時捲：否則使用者往上捲頁面會一直被拉回來
-  if (rect && td === document.activeElement && rect.top < panelBottom) window.scrollBy(0, rect.top - panelBottom);
+  // 只在正在編輯這格、且不是使用者自己在捲時才捲：否則往上捲頁面會一直被拉回來
+  if (!opts?.noScroll && rect && td === document.activeElement && rect.top < panelBottom) window.scrollBy(0, rect.top - panelBottom);
 }
+// 放得下就定位並回傳 true；上下都放不下回傳 false（交給 positionCellPeek 的退路）
+function anchorCellPeek(panel, td) {
+  panel.classList.add('peek-anchored');   // 先套寬度，量到的高度才準
+  const rect = td.getBoundingClientRect();
+  const vv = window.visualViewport;
+  const vTop = vv ? vv.offsetTop : 0;
+  const vBottom = vTop + (vv ? vv.height : innerHeight);
+  const header = document.querySelector('.app-header');
+  const headerBottom = header && getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().bottom : 0;
+  const minTop = Math.max(vTop, headerBottom) + 8;
+  const w = panel.offsetWidth, h = panel.offsetHeight, gap = 12;
+  const aboveY = rect.top - h - gap, belowY = rect.bottom + gap;
+  const below = aboveY < minTop;
+  if (below && belowY + h > vBottom - 8) return false;
+  panel.classList.toggle('peek-below', below);
+  const cx = rect.left + rect.width / 2;
+  const x = Math.min(Math.max(8, cx - w / 2), innerWidth - w - 8);
+  panel.style.right = panel.style.bottom = 'auto';
+  panel.style.top = (below ? belowY : aboveY) + 'px';
+  panel.style.left = x + 'px';
+  panel.style.setProperty('--caret-x', Math.min(Math.max(18, cx - x), w - 18) + 'px');
+  return true;
+}
+let peekFrame = 0;
+const queuePeekPosition = () => {
+  if (!peekKey || peekFrame) return;
+  peekFrame = requestAnimationFrame(() => { peekFrame = 0; positionCellPeek({ noScroll: true }); });
+};
+// 頁面與表格框（.table-wrap 自己會捲）捲動時，面板跟著那一格走
+document.addEventListener('scroll', queuePeekPosition, { capture: true, passive: true });
+window.addEventListener('resize', queuePeekPosition);
 if (window.visualViewport) {
-  visualViewport.addEventListener('resize', positionCellPeek);   // 鍵盤開關
-  visualViewport.addEventListener('scroll', positionCellPeek);
+  visualViewport.addEventListener('resize', () => positionCellPeek());   // 鍵盤開關：需要時捲到面板下方
+  visualViewport.addEventListener('scroll', queuePeekPosition);
 }
 function hideCellPeek() {
   const panel = document.getElementById('cell-peek');
-  if (panel) panel.style.display = 'none';
+  if (panel) {
+    panel.style.display = 'none';
+    // 收起＝放棄拖過的位置，下次又自動定位
+    delete panel.dataset.dragged;
+    panel.style.left = panel.style.right = panel.style.top = panel.style.bottom = panel.style.width = '';
+  }
   peekKey = '';
   syncAsideLayout();
 }
+/* 平板與手機的面板是浮在表格上的：按住標題列可拖到不擋的地方，換格子也留在那裡，按「收起」才重置。
+ * 桌機（≥1080px）停在右側欄，不需要拖。 */
+(function enablePeekDrag() {
+  const panel = document.getElementById('cell-peek');
+  const head = panel?.querySelector('.peek-head');
+  if (!head) return;
+  let start = null;
+  head.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button') || matchMedia('(min-width: 1080px)').matches) return;
+    const r = panel.getBoundingClientRect();
+    start = { x: e.clientX, y: e.clientY, left: r.left, top: r.top, width: r.width };
+    head.setPointerCapture(e.pointerId);
+    e.preventDefault();   // 不要讓拖曳變成捲頁面或讓格子失焦
+  });
+  head.addEventListener('pointermove', (e) => {
+    if (!start) return;
+    panel.dataset.dragged = '1';
+    panel.classList.remove('peek-anchored', 'peek-below');   // 箭頭已不再指著那一格
+    panel.style.width = start.width + 'px';
+    panel.style.right = panel.style.bottom = 'auto';
+    panel.style.left = Math.min(Math.max(0, start.left + e.clientX - start.x), innerWidth - start.width) + 'px';
+    panel.style.top = Math.min(Math.max(0, start.top + e.clientY - start.y), innerHeight - 40) + 'px';
+  });
+  const end = () => { start = null; };
+  head.addEventListener('pointerup', end);
+  head.addEventListener('pointercancel', end);
+})();
 document.addEventListener('focusin', (ev) => {
   const td = ev.target?.closest?.('#data-table td[data-r]');
   if (td) showCellPeek(+td.dataset.r, +td.dataset.c);
@@ -3386,6 +3462,11 @@ function retryStandardModel() {
   const sel = document.getElementById('ocr-quality');
   if (sel) sel.value = 'small';
   setOcrQuality('small');
+  analyzeImage();
+}
+function applyQualityNow() {
+  document.getElementById('quality-apply-btn').style.display = 'none';
+  closeDrawers();
   analyzeImage();
 }
 
