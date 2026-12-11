@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=85">
+<link rel="stylesheet" href="styles.css?v=86">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -431,11 +431,11 @@
 
 <div id="update-bar">有新版本 <button class="btn btn-sm" onclick="applyUpdate()">立即更新</button></div>
 
-<script src="smart_total.js?v=85"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
-<script src="validator.js?v=85"></script>
-<script src="table_builder.js?v=85"></script>
-<script src="text_amounts.js?v=85"></script>
-<script src="template.js?v=85"></script>
+<script src="smart_total.js?v=86"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
+<script src="validator.js?v=86"></script>
+<script src="table_builder.js?v=86"></script>
+<script src="text_amounts.js?v=86"></script>
+<script src="template.js?v=86"></script>
 <script>
 /* =============================================================
    應用狀態
@@ -1133,7 +1133,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v85';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v86';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];
@@ -3538,10 +3538,22 @@ function scheduleWorkerWarmup() {
   if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2500 });
   else setTimeout(run, 1500);
 }
+// 版面偵測模型（約 5MB，自動框選表格用）首次開啟就在背景存進模型快取：
+// 否則沒框選過（關掉自動辨識、只用文字模式、開了就關）要等下次開啟的預熱才下載。
+// 跟「下載」按鈕一樣自己存（X-Predownload 讓 SW 不插手），不必等 SW 接手這一頁
+async function cacheLayoutModel() {
+  if (!self.caches) return;
+  const url = new URL('models/pp_doclayout_s.onnx', location.href).href;
+  const cache = await caches.open('pic-calc-models');
+  if (await cache.match(url)) return;
+  const resp = await fetch(url, { headers: { 'X-Predownload': '1' } });
+  if (resp.ok) await cache.put(url, resp);
+}
 
 setAppMode(appMode);   // 套用記住的模式（放在最後：updateFloat 要用到後面宣告的變數）
 checkUpdate(false);
 scheduleWorkerWarmup();
+setTimeout(() => cacheLayoutModel().catch(() => { /* 沒網路就下次再存 */ }), 3000);   // 等首屏與預熱先跑
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(false); });
 </script>
 </body>
