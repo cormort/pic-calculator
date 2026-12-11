@@ -145,22 +145,33 @@ body {
 }
 
 /* Header Popover Drawers */
+/* 平板／桌機：從右側滑出的整高側欄＋半透明遮罩；手機版在下方 @media 改成浮動卡片 */
 .drawer-panel {
   display: none;
   position: fixed;
-  top: 56px;
-  right: 16px;
+  top: 0;
+  right: 0;
+  bottom: 0;
   z-index: 70;
   width: min(420px, calc(100vw - 24px));
-  max-height: calc(100vh - 76px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--card);
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-left: 1px solid var(--border);
   box-shadow: var(--shadow-md);
 }
-.drawer-panel.open { display: block; }
+.drawer-panel.open { display: block; animation: drawer-in .18s ease-out; }
+@keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } }
+.drawer-head { position: sticky; top: 0; z-index: 1; }
+#drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(15, 23, 42, .32);
+}
+body.drawer-open #drawer-backdrop { display: block; }
 .drawer-head {
   display: flex;
   align-items: center;
@@ -601,6 +612,22 @@ body.has-content.show-intake .upload-zone .up-icon { display: none; }
     box-shadow: var(--shadow-sm);
   }
 }
+/* 平板與手機：貼在那一格上方（或下方）的泡泡，箭頭指向那一格（位置由 anchorCellPeek 算） */
+#cell-peek.peek-anchored { width: min(320px, calc(100vw - 16px)); }
+#cell-peek.peek-anchored canvas { max-height: 22vh; object-fit: contain; }
+#cell-peek.peek-anchored::after {
+  content: '';
+  position: absolute;
+  left: var(--caret-x, 50%);
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: translateX(-50%) rotate(45deg);
+}
+#cell-peek.peek-anchored.peek-below::after { top: -7px; bottom: auto; transform: translateX(-50%) rotate(225deg); }
 #cell-peek .peek-head {
   display: flex;
   justify-content: space-between;
@@ -610,6 +637,13 @@ body.has-content.show-intake .upload-zone .up-icon { display: none; }
   font-weight: 700;
   margin-bottom: 6px;
 }
+.peek-grip { margin-left: 8px; font-weight: 400; opacity: .7; }
+@media (max-width: 1079px) {
+  /* 浮動時只有標題列（拖曳、收起）吃點擊；圖片與說明讓點擊穿過去，底下被蓋到的格子照樣點得到 */
+  #cell-peek { pointer-events: none; }
+  #cell-peek .peek-head { pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+}
+@media (min-width: 1080px) { .peek-grip { display: none; } }
 #cell-peek canvas {
   display: block;
   max-width: 100%;
@@ -1036,7 +1070,7 @@ table.text-amounts mark { background: #fef08a; padding: 0 2px; border-radius: 2p
   .mode-switch .seg { flex: 1; text-align: center; }
   /* 手機上兩排的工具列約佔 100px，固定在上面會蓋住圖片與框選角點，所以跟著頁面捲走 */
   .app-header { position: static; }
-  .drawer-panel { top: 8px; right: 8px; left: 8px; width: auto; max-height: calc(100vh - 16px); }
+  .drawer-panel { top: 8px; right: 8px; left: 8px; bottom: auto; width: auto; max-height: calc(100vh - 16px); border: 1px solid var(--border); border-radius: var(--radius); }
   #workspace, #text-card, #ocr-card, #paste-panel, #preview-wrap { scroll-margin-top: 8px; }
   .sel-tray { top: 0; }
 }
