@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=89">
+<link rel="stylesheet" href="styles.css?v=90">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -29,27 +29,38 @@
   <div class="header-inner">
     <!-- 點標題＝🏠 首頁；用連結：鍵盤可按，JS 壞掉也還能回首頁 -->
     <a class="brand" href="./" onclick="goHome(); return false;" title="回首頁（清空目前的圖片與結果）">
-      <span class="icon">🧮</span>
+      <span class="icon" aria-hidden="true">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11.01"/><line x1="12" y1="11" x2="12" y2="11.01"/><line x1="16" y1="11" x2="16" y2="11.01"/><line x1="8" y1="15" x2="8" y2="15.01"/><line x1="12" y1="15" x2="12" y2="15.01"/><line x1="16" y1="15" x2="16" y2="19"/><line x1="8" y1="19" x2="12" y2="19"/></svg>
+      </span>
       <h1>圖片計算機</h1>
     </a>
     <!-- 先分流：載入／拍照後自動辨識只跑選定的那一種 -->
     <div class="mode-switch" id="mode-row" role="group" aria-label="計算模式">
-      <button class="seg" data-mode="table" onclick="setAppMode('table')">📊 表格驗算</button>
-      <button class="seg" data-mode="text" onclick="setAppMode('text')">📝 文字金額</button>
-      <button class="seg" data-mode="ocr" onclick="setAppMode('ocr')">📄 文字辨識</button>
+      <button class="seg" data-mode="table" onclick="setAppMode('table')">
+        <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        <span>表格驗算</span>
+      </button>
+      <button class="seg" data-mode="text" onclick="setAppMode('text')">
+        <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>文字金額</span>
+      </button>
+      <button class="seg" data-mode="ocr" onclick="setAppMode('ocr')">
+        <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>文字辨識</span>
+      </button>
     </div>
     <div class="header-actions">
-      <button class="hdr-btn hdr-btn-accent" id="new-input-btn" style="display:none;" onclick="openInputBar()" title="開啟上傳／拍照／貼上面板">
-        <span>＋</span><span class="hdr-lbl">換圖／貼上</span>
+      <button class="hdr-btn hdr-btn-accent" id="new-input-btn" style="display:none;" onclick="openInputBar()" title="開啟上傳／拍照／貼上面板" aria-label="換圖或貼上">
+        <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span class="hdr-lbl">換圖／貼上</span>
       </button>
-      <button class="hdr-btn" id="home-btn" style="display:none;" onclick="goHome()" title="清空目前的圖片、結果與批次，回到首頁">
-        <span>🏠</span><span class="hdr-lbl">首頁</span>
+      <button class="hdr-btn" id="home-btn" style="display:none;" onclick="goHome()" title="清空目前的圖片、結果與批次，回到首頁" aria-label="回首頁">
+        <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span class="hdr-lbl">首頁</span>
       </button>
-      <button class="hdr-btn" id="settings-btn" onclick="toggleDrawer('settings-drawer')" aria-expanded="false" aria-controls="settings-drawer" title="辨識精度、模型下載與更新">
-        <span>⚙️</span><span class="hdr-lbl">設定</span><span id="model-badge" class="badge-dot" style="display:none;"></span>
+      <button class="hdr-btn" id="settings-btn" onclick="toggleDrawer('settings-drawer')" aria-expanded="false" aria-controls="settings-drawer" title="辨識精度、模型下載與更新" aria-label="辨識設定與模型">
+        <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="hdr-lbl">設定</span><span id="model-badge" class="badge-dot" style="display:none;"></span>
       </button>
-      <button class="hdr-btn" id="help-btn" onclick="toggleDrawer('help-drawer')" aria-expanded="false" aria-controls="help-drawer" title="操作說明與標記圖例">
-        <span>❓</span><span class="hdr-lbl">說明</span>
+      <button class="hdr-btn" id="help-btn" onclick="toggleDrawer('help-drawer')" aria-expanded="false" aria-controls="help-drawer" title="操作說明與標記圖例" aria-label="操作說明與圖例">
+        <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span class="hdr-lbl">說明</span>
       </button>
     </div>
   </div>
@@ -59,8 +70,8 @@
 <div id="drawer-backdrop" onclick="closeDrawers()"></div>
 <aside id="settings-drawer" class="drawer-panel" aria-label="辨識設定與模型">
   <div class="drawer-head">
-    <span>⚙️ 辨識設定與模型</span>
-    <button class="btn btn-ghost btn-sm" onclick="toggleDrawer('settings-drawer', false)">✕</button>
+    <span>辨識設定與模型</span>
+    <button class="btn btn-ghost btn-sm" onclick="toggleDrawer('settings-drawer', false)" aria-label="關閉設定抽屜">✕</button>
   </div>
   <div class="drawer-body">
     <div class="drawer-section">
@@ -97,8 +108,8 @@
 
 <aside id="help-drawer" class="drawer-panel" aria-label="操作說明與圖例">
   <div class="drawer-head">
-    <span>📖 操作說明與色塊圖例</span>
-    <button class="btn btn-ghost btn-sm" onclick="toggleDrawer('help-drawer', false)">✕</button>
+    <span>操作說明與色塊圖例</span>
+    <button class="btn btn-ghost btn-sm" onclick="toggleDrawer('help-drawer', false)" aria-label="關閉說明抽屜">✕</button>
   </div>
   <div class="drawer-body">
     <div class="drawer-section">
@@ -116,14 +127,14 @@
     </div>
     <div class="drawer-section">
       <div class="drawer-title">操作重點</div>
-      <div class="hint">
-        <strong>🪄 智慧合計</strong>：辨識後自動找「合計／小計／總計」列與「單價×數量＝金額」比對；直接點數字修改就會重算。<br>
-        <strong>✏️ 手動選欄列</strong>：先在托盤選角色（＋／−／×／÷／＝），再點表格欄號或列號套用；支援 <strong>Shift＋點</strong> 連續選取，點 chip 可取消。<br>
-        <strong>🧮 點格加總</strong>：開啟後點選任意格切換 ＋／−，即時算出小計而不改動原表。<br>
-        <strong>🔁 沿用設定</strong>：批次處理同格式報表時，下一張會自動比對欄數與表頭並沿用上一張的驗算設定。<br>
-        <strong>📝 文字金額</strong>：頁首切換至「文字金額」，會萃取段落裡的「…元」金額並可點擊原文即時加減重算。<br>
-        <strong>📄 文字辨識</strong>：頁首切換至「文字辨識」，會保留換行與段落，方便直接編輯、複製全文或匯出 TXT。
-      </div>
+      <ul class="help-list">
+        <li><strong>智慧合計</strong>辨識後自動找「合計／小計／總計」列與「單價×數量＝金額」比對；直接點數字修改就會重算。</li>
+        <li><strong>手動選欄列</strong>先在托盤選角色（＋／−／×／÷／＝），再點表格欄號或列號套用；支援 <b>Shift＋點</b> 連續選取，點 chip 可取消。</li>
+        <li><strong>點格加總</strong>開啟後點選任意格切換 ＋／−，即時算出小計而不改動原表。</li>
+        <li><strong>沿用設定</strong>批次處理同格式報表時，下一張會自動比對欄數與表頭並沿用上一張的驗算設定。</li>
+        <li><strong>文字金額</strong>頁首切換至「文字金額」，會萃取段落裡的「…元」金額並可點擊明細即時加減重算。</li>
+        <li><strong>文字辨識</strong>頁首切換至「文字辨識」，會保留換行與段落，方便直接編輯、複製全文或匯出 TXT。</li>
+      </ul>
     </div>
   </div>
 </aside>
@@ -141,30 +152,59 @@
     <div class="intake-reopen-bar">
       <span>載入新檔案／拍照／貼上文字</span>
       <div style="display:flex;gap:6px;">
-        <button class="btn btn-ghost btn-sm" onclick="goHome()">🆕 清空回首頁</button>
-        <button class="btn btn-ghost btn-sm" onclick="openInputBar(false)">✕ 收起</button>
+        <button class="btn btn-ghost btn-sm" onclick="goHome()">清空回首頁</button>
+        <button class="btn btn-ghost btn-sm" onclick="openInputBar(false)" aria-label="收起載入面板">✕ 收起</button>
       </div>
     </div>
 
-    <div class="upload-zone" id="drop-zone">
-      <!-- accept 一定要留著：iOS 的 input[type=file] 一定會彈系統的「選擇一項操作」面板 -->
-      <input type="file" id="file-input" accept="image/*,application/pdf" multiple>
-      <div class="up-icon">📷</div>
-      <p>拖曳圖片或 PDF 到此，或點擊 <strong>選擇檔案</strong></p>
-      <p class="up-sub">支援 JPG / PNG / WEBP，以及多頁 PDF（可批次一次辨識）</p>
+    <div class="mobile-hero">
+      <div class="mobile-hero-title">拍下表格或段落，立即自動驗算</div>
+      <div class="mobile-hero-sub">支援 JPG / PNG / WEBP 與多頁 PDF（可批次辨識）</div>
+      <div class="mobile-hero-badge">
+        <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>本機瀏覽器運算・圖片不上傳</span>
+      </div>
     </div>
 
-    <div class="intake-actions">
-      <button class="btn mobile-pick-btn" onclick="document.getElementById('file-input').click()">📁 選擇檔案／PDF</button>
-      <label for="capture-input" class="btn btn-outline" id="camera-btn" onclick="toggleCamera(event)">📷 拍照</label>
-      <button class="btn btn-outline" id="paste-btn" onclick="togglePastePanel()">📋 貼上表格／文字</button>
-      <button class="btn btn-outline" id="text-manual-btn" style="display:none;" onclick="openTextManual()">✏️ 直接輸入文字</button>
+    <div class="intake-compact-row">
+      <div class="upload-zone" id="drop-zone">
+        <!-- accept 一定要留著：iOS 的 input[type=file] 一定會彈系統的「選擇一項操作」面板 -->
+        <input type="file" id="file-input" accept="image/*,application/pdf" multiple>
+        <div class="up-icon" aria-hidden="true">
+          <svg style="width:40px;height:40px;color:var(--primary)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <p>拖曳圖片或 PDF 到此，或點擊 <strong>選擇檔案</strong></p>
+        <p class="up-sub">支援 JPG / PNG / WEBP，以及多頁 PDF（可批次一次辨識）</p>
+        <div class="upload-trust">
+          <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>本機瀏覽器運算・圖片不上傳・可離線使用</span>
+        </div>
+      </div>
+
+      <div class="intake-actions">
+        <button class="btn mobile-pick-btn" onclick="document.getElementById('file-input').click()">
+          <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>選擇檔案／PDF</span>
+        </button>
+        <label for="capture-input" class="btn btn-outline" id="camera-btn" onclick="toggleCamera(event)">
+          <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span class="btn-lbl">拍照</span>
+        </label>
+        <button class="btn btn-outline" id="paste-btn" onclick="togglePastePanel()">
+          <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+          <span>貼上表格／文字</span>
+        </button>
+        <button class="btn btn-outline" id="text-manual-btn" style="display:none;" onclick="openTextManual()">
+          <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>直接輸入文字</span>
+        </button>
+      </div>
     </div>
 
     <div class="sample-row">
       <span class="up-sub">沒有圖？試用範例：</span>
-      <button class="btn btn-outline btn-sm" onclick="loadSample('table')">📊 表格範例</button>
-      <button class="btn btn-outline btn-sm" onclick="loadSample('text')">📝 文字範例</button>
+      <button class="btn btn-outline btn-sm" onclick="loadSample('table')">表格範例</button>
+      <button class="btn btn-outline btn-sm" onclick="loadSample('text')">文字範例</button>
     </div>
 
     <p class="note" id="text-tip" style="display:none; text-align:center; margin-top:10px;">💡 文字模式建議一次拍約半頁 A4，字太小容易讀錯</p>
@@ -242,7 +282,10 @@
         <button class="btn btn-ghost btn-sm" onclick="rotateImage(1)">⟳ 右轉 90°</button>
         <button class="btn btn-ghost btn-sm" onclick="setQuad(FULL_QUAD)">↺ 框選整張圖</button>
       </div>
-      <button class="btn" id="analyze-btn" onclick="runAnalyze()">🔍 辨識表格</button>
+      <button class="btn" id="analyze-btn" onclick="runAnalyze()">
+        <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="btn-lbl">辨識表格</span>
+      </button>
     </div>
   </div>
 
@@ -267,7 +310,7 @@
     <div class="card-body">
       <div class="text-split">
         <div class="text-left">
-          <p class="note">辨識全文（可直接修改，或點右側明細逐筆修正）：</p>
+          <p class="note">辨識全文（可直接修改，或點明細列逐筆修正）：</p>
           <textarea id="text-input" rows="10" placeholder="可貼上或辨識含「…元」金額的審查意見或說明段落…" oninput="renderTextAmounts()"></textarea>
         </div>
         <div class="text-right">
@@ -280,6 +323,10 @@
           </div>
           <div class="text-filter-bar">
             <input id="text-kw-filter" type="search" placeholder="關鍵字篩選（加總跟著變）" oninput="renderTextAmounts()">
+            <div class="text-batch-btns">
+              <button class="btn btn-outline btn-sm" type="button" onclick="setAllTextSigns(1)">全部加總</button>
+              <button class="btn btn-ghost btn-sm" type="button" onclick="setAllTextSigns(0)">重設</button>
+            </div>
             <p id="text-sum"></p>
           </div>
           <div style="overflow-x:auto;">
@@ -352,16 +399,37 @@
         <div class="card table-card">
           <div class="table-toolbar">
             <div class="mode-pills" role="group" aria-label="驗算模式">
-              <button class="tool-seg on" id="smart-btn" onclick="runSmartTotals(true)">🪄 智慧合計</button>
-              <button class="tool-seg" id="manual-btn" onclick="enterManualSelect()">✏️ 手動選欄列</button>
-              <button class="tool-seg" id="pick-btn" onclick="togglePickMode()" title="開啟後點格子：加 → 減 → 取消，浮動視窗即時加總（此時不能改格子）">🧮 點格加總</button>
+              <button class="tool-seg on" id="smart-btn" aria-pressed="true" onclick="runSmartTotals(true)">
+                <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+                <span>智慧合計</span>
+              </button>
+              <button class="tool-seg" id="manual-btn" aria-pressed="false" onclick="enterManualSelect()">
+                <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span>手動選欄列</span>
+              </button>
+              <button class="tool-seg" id="pick-btn" aria-pressed="false" onclick="togglePickMode()" title="開啟後點格子：加 → 減 → 取消，浮動視窗即時加總（此時不能改格子）">
+                <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><line x1="17.5" y1="14" x2="17.5" y2="21"/><line x1="14" y1="17.5" x2="21" y2="17.5"/></svg>
+                <span>點格加總</span>
+              </button>
             </div>
             <div class="tool-actions">
-              <button class="btn btn-warn btn-sm" id="review-btn" style="display:none" onclick="reviewLowConfidence()">🔎 待核對</button>
+              <button class="btn btn-warn btn-sm" id="review-btn" style="display:none" onclick="reviewLowConfidence()">
+                <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span class="btn-lbl">待核對</span>
+              </button>
               <button class="btn btn-outline btn-sm" id="undo-btn" style="display:none" onclick="undoLast()" title="復原上一次格子修改（Ctrl/⌘+Z）">↩︎ 復原</button>
-              <button class="btn btn-outline btn-sm" onclick="copyTable()">📋 複製</button>
-              <button class="btn btn-outline btn-sm" onclick="exportCsv()" title="下載 CSV（UTF-8 BOM，Excel 直接開不會亂碼）">⬇️ CSV</button>
-              <button class="btn btn-ghost btn-sm" id="range-toggle-btn" onclick="toggleRangeBar()" aria-expanded="false" title="調整表頭列、驗算範圍與低信心門檻">⚙️ 範圍</button>
+              <button class="btn btn-outline btn-sm" onclick="copyTable()">
+                <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>複製</span>
+              </button>
+              <button class="btn btn-outline btn-sm" onclick="exportCsv()" title="下載 CSV（UTF-8 BOM，Excel 直接開不會亂碼）">
+                <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>CSV</span>
+              </button>
+              <button class="btn btn-ghost btn-sm" id="range-toggle-btn" onclick="toggleRangeBar()" aria-expanded="false" title="調整表頭列、驗算範圍與低信心門檻">
+                <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                <span>範圍</span>
+              </button>
             </div>
           </div>
 
@@ -424,7 +492,13 @@
 
         <!-- 錯誤清單 -->
         <div class="card" id="error-card" style="display:none;">
-          <div class="card-header"><span style="color:var(--error)">⚠️ 驗算錯誤</span></div>
+          <div class="card-header">
+            <span style="color:var(--error);display:inline-flex;align-items:center;gap:6px;">
+              <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>驗算錯誤</span>
+            </span>
+            <span id="error-count-badge" class="err-count-badge">0</span>
+          </div>
           <ul class="error-list" id="error-list"></ul>
         </div>
       </aside>
@@ -433,13 +507,14 @@
 
 </div>
 
+<div id="toast-stack" aria-live="polite" aria-atomic="true"></div>
 <div id="update-bar">有新版本 <button class="btn btn-sm" onclick="applyUpdate()">立即更新</button></div>
 
-<script src="smart_total.js?v=89"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
-<script src="validator.js?v=89"></script>
-<script src="table_builder.js?v=89"></script>
-<script src="text_amounts.js?v=89"></script>
-<script src="template.js?v=89"></script>
+<script src="smart_total.js?v=90"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
+<script src="validator.js?v=90"></script>
+<script src="table_builder.js?v=90"></script>
+<script src="text_amounts.js?v=90"></script>
+<script src="template.js?v=90"></script>
 <script>
 /* =============================================================
    應用狀態
@@ -555,6 +630,27 @@ function autoRun() {
   else runAnalyze();
 }
 
+// 非阻塞 Toast 通知（取代原生 alert）
+function showToast(message, kind = 'info', duration = 3800) {
+  const stack = document.getElementById('toast-stack');
+  if (!stack) return;
+  const item = document.createElement('div');
+  item.className = `toast-item toast-${kind}`;
+  const span = document.createElement('span');
+  span.textContent = String(message ?? '');
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'toast-close';
+  close.setAttribute('aria-label', '關閉提示');
+  close.textContent = '✕';
+  const remove = () => { if (item.parentNode) item.parentNode.removeChild(item); };
+  close.onclick = remove;
+  item.append(span, close);
+  stack.appendChild(item);
+  while (stack.children.length > 3) stack.firstElementChild.remove();
+  if (duration > 0) setTimeout(remove, duration);
+}
+
 // UI 狀態協調（兩階段入口／抽屜／工具列／右側欄）
 let manualTrayOpen = false;
 function closeDrawers() {
@@ -615,10 +711,17 @@ function enterManualSelect() {
 }
 function syncToolbarState() {
   const hasManualSel = selCount('col') > 0 || selCount('row') > 0;
+  const inSmart = smartActive && !pickMode;
   const inManual = !smartActive && !pickMode && (manualTrayOpen || hasManualSel || autoMode !== 'manual');
-  document.getElementById('smart-btn')?.classList.toggle('on', smartActive && !pickMode);
-  document.getElementById('manual-btn')?.classList.toggle('on', inManual);
-  document.getElementById('pick-btn')?.classList.toggle('on', pickMode);
+  const setPill = (id, on) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-pressed', String(on));
+  };
+  setPill('smart-btn', inSmart);
+  setPill('manual-btn', inManual);
+  setPill('pick-btn', pickMode);
   const tray = document.getElementById('sel-tray');
   if (tray) tray.classList.toggle('open', !smartActive && !pickMode && (manualTrayOpen || hasManualSel));
   const smartVisible = smartActive && document.getElementById('smart-note')?.style.display !== 'none';
@@ -672,8 +775,8 @@ function setAppMode(m) {
     b.classList.toggle('on', active);
     b.setAttribute('aria-pressed', String(active));
   });
-  document.getElementById('analyze-btn').textContent =
-    m === 'text' ? '📝 辨識文字萃取金額' : m === 'ocr' ? '📄 辨識純文字' : '🔍 辨識表格';
+  const analyzeLbl = document.querySelector('#analyze-btn .btn-lbl') || document.getElementById('analyze-btn');
+  if (analyzeLbl) analyzeLbl.textContent = m === 'text' ? '辨識文字萃取金額' : m === 'ocr' ? '辨識純文字' : '辨識表格';
   const tipEl = document.getElementById('text-tip');
   if (m === 'text') {
     tipEl.textContent = '💡 文字模式建議一次拍約半頁 A4，字太小容易讀錯';
@@ -911,7 +1014,7 @@ function rotateImage(dir) {
   g.rotate(dir * Math.PI / 2);
   g.drawImage(img, -w / 2, -h / 2);
   const type = currentFile.type === 'image/png' ? 'image/png' : 'image/jpeg', name = currentFile.name;
-  c.toBlob(b => { if (b) loadFile(new File([b], name, { type })); else alert('圖片太大，無法旋轉'); }, type, 0.95);
+  c.toBlob(b => { if (b) loadFile(new File([b], name, { type })); else showToast('圖片太大，無法旋轉', 'err'); }, type, 0.95);
 }
 
 // 上次選的視訊來源（USB 攝影機、外接擷取卡等；換裝置時會記住）
@@ -947,7 +1050,7 @@ async function startCamera(deviceId = cameraDeviceId) {
       let msg = '無法存取相機：' + err.message;
       if (err.name === 'NotAllowedError') msg += '\n\n請在瀏覽器設定中允許相機權限';
       if (err.name === 'NotFoundError') msg += '\n\n找不到相機設備（USB 攝影機有插好嗎？）';
-      alert(msg);
+      showToast(msg, 'err', 5500);
       return null;
     }
   }
@@ -958,7 +1061,8 @@ async function startCamera(deviceId = cameraDeviceId) {
   if (!deviceId && settings.deviceId) cameraDeviceId = settings.deviceId;
   document.getElementById('video').srcObject = stream;
   sec.style.display = 'block';
-  document.getElementById('camera-btn').textContent = '✕ 關閉相機';
+  const camLbl = document.querySelector('#camera-btn .btn-lbl') || document.getElementById('camera-btn');
+  if (camLbl) camLbl.textContent = '關閉相機';
   const info = document.getElementById('camera-info');
   if (info) {
     const label = track && track.label ? track.label : '預設鏡頭';
@@ -999,7 +1103,7 @@ async function toggleCamera(e) {
   const sec = document.getElementById('camera-section');
   if (sec.style.display === 'block') { stopCamera(); return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert('此瀏覽器不支援相機存取。\n\n請確保：\n1. 使用 HTTPS 連線\n2. 或在網址列點擊鎖頭圖示允許相機權限\n3. 行動裝置需點擊右上角設定 → 允許相機');
+    showToast('此瀏覽器不支援相機存取。\n請確認使用 HTTPS 連線，並在瀏覽器設定中允許相機權限。', 'warn', 5500);
     return;
   }
   await startCamera();
@@ -1014,7 +1118,8 @@ if (navigator.mediaDevices?.addEventListener) {
 function stopCamera() {
   if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
   document.getElementById('camera-section').style.display = 'none';
-  document.getElementById('camera-btn').textContent = '📷 拍照';
+  const camLbl = document.querySelector('#camera-btn .btn-lbl') || document.getElementById('camera-btn');
+  if (camLbl) camLbl.textContent = '拍照';
 }
 // 影片影格 → 檔案：存 PNG（無損）。
 // 攝影機給的畫面本來就已經壓縮過一次，再用 JPEG 0.92 壓一次會把細字邊緣糊掉，
@@ -1042,12 +1147,12 @@ async function capturePhoto() {
   }
   const video = document.getElementById('video');
   const canvas = document.getElementById('canvas');
-  if (!video.videoWidth) { alert('相機還沒準備好，稍等一下再按一次'); return; }
+  if (!video.videoWidth) { showToast('相機還沒準備好，稍等一下再按一次', 'warn'); return; }
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
   canvas.getContext('2d').drawImage(video, 0, 0);
   const file = await canvasToImageFile(canvas);
-  if (!file) { alert('無法儲存這個影格（畫布太大？）請改用「選擇圖片」'); return; }
+  if (!file) { showToast('無法儲存這個影格（畫布太大？）請改用「選擇檔案」', 'err'); return; }
   loadFile(file);
 }
 
@@ -1139,7 +1244,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v89';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v90';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];
@@ -1313,7 +1418,7 @@ async function checkModels() {
   const box = document.getElementById('model-dl-btns');
   if (!box || !self.caches) return;
   const states = await Promise.all(Object.keys(OCR_QUALITY_INFO).map(async q => [q, !(await missingModels(q)).length]));
-  box.innerHTML = states.map(([q, ok]) => `<button class="btn btn-ghost btn-sm" data-q="${q}" onclick="downloadModels('${q}', this)"${ok ? ' disabled' : ''}>`
+  box.innerHTML = states.map(([q, ok]) => `<button class="btn ${ok ? 'btn-ghost' : 'btn-outline'} btn-sm" data-q="${q}" onclick="downloadModels('${q}', this)"${ok ? ' disabled' : ''}>`
     + `${ok ? `✓ ${OCR_QUALITY_INFO[q].label} 已快取` : `⬇ ${OCR_QUALITY_INFO[q].label}（${OCR_QUALITY_INFO[q].size}）下載`}</button>`).join('');
   const curOk = states.some(([q, ok]) => q === ocrQuality && ok);
   const anyOk = states.some(([, ok]) => ok);
@@ -1377,7 +1482,7 @@ async function analyzeImage() {
     loadFile(batch[batchIndex].file, { fromBatch: true, page: batch[batchIndex].page });
     return;
   }
-  if (!currentFile) { alert('請先選擇或拍攝圖片'); return; }
+  if (!currentFile) { showToast('請先選擇或拍攝圖片', 'warn'); return; }
   if (analyzing) return;
   analyzing = true;
   // 辨識途中換了圖（批次跳張、PDF 換頁、重選檔）：這份結果屬於上一張，不能寫進新的那一張
@@ -1535,16 +1640,30 @@ function renderTextAmounts() {
   textSigns = textItems.map((it, i) => textSigns[i] ?? 0);
   const kw = document.getElementById('text-kw-filter').value.trim().toLowerCase();
   const shown = textItems.map((it, i) => i).filter(i => !kw || textItems[i].text.toLowerCase().includes(kw));
-  const signTxt = { 1: '＋', '-1': '－', 0: '○' };
-  document.getElementById('text-rows').innerHTML = shown.map(i => { const it = textItems[i]; return `<tr>
-    <td><button class="btn btn-outline btn-sm" onclick="cycleTextSign(${i})" title="點擊切換：加 → 減 → 不計">${signTxt[textSigns[i]]}</button></td>
+  const signTxt = { 1: '＋', '-1': '−', 0: '○' };
+  const signCls = { 1: 'sign-plus', '-1': 'sign-minus', 0: 'sign-none' };
+  const rowCls = { 1: 'row-plus', '-1': 'row-minus', 0: '' };
+  const signLabel = { 1: '目前為加項，點擊切換為減項', '-1': '目前為減項，點擊取消計入', 0: '目前未計入，點擊切換為加項' };
+  const highlightAmount = (s) => escapeHtml(s).replace(
+    /((?:[0-9０-９][0-9０-９,，.\s兆億萬千仟百佰拾十]*|[零〇一二兩三四五六七八九壹貳參肆伍陸柒捌玖拾十百佰千仟萬億兆]+)\s*元)/g,
+    '<mark>$1</mark>'
+  );
+  document.getElementById('text-rows').innerHTML = shown.map(i => { const it = textItems[i]; const s = textSigns[i] || 0; return `<tr class="${rowCls[s]}">
+    <td><button type="button" class="sign-btn ${signCls[s]}" onclick="cycleTextSign(${i})" title="點擊切換：加 → 減 → 不計" aria-label="${signLabel[s]}">${signTxt[s]}</button></td>
     <td>${i + 1}</td>
-    <td contenteditable="true" title="點一下直接修正，離開後重算" style="cursor:text;" onblur="editTextItem(${i}, this)">${escapeHtml(it.text).replace(/元/g, '<mark>元</mark>')}</td>
-    <td style="text-align:right; white-space:nowrap;">${it.value === null ? '⚠️ 無法解析' : fmtNum(it.value)}</td></tr>`; }).join('');
+    <td contenteditable="true" title="點一下直接修正，離開後重算" style="cursor:text;" onblur="editTextItem(${i}, this)">${highlightAmount(it.text)}</td>
+    <td style="text-align:right; white-space:nowrap; font-weight:${s ? 700 : 400};">${it.value === null ? '⚠️ 無法解析' : fmtNum(it.value)}</td></tr>`; }).join('');
   const sum = shown.reduce((a, i) => a + (textItems[i].value || 0) * textSigns[i], 0);
   document.getElementById('text-sum').textContent =
     `顯示 ${shown.length}／${textItems.length} 筆，計入 ${shown.filter(i => textSigns[i]).length} 筆，合計 ${fmtNum(sum)} 元`;
   updateFloat();
+}
+function setAllTextSigns(sign) {
+  const kw = (document.getElementById('text-kw-filter')?.value || '').trim().toLowerCase();
+  textItems.forEach((it, i) => {
+    if (!kw || it.text.toLowerCase().includes(kw)) textSigns[i] = sign;
+  });
+  renderTextAmounts();
 }
 let floatClosed = false;
 function updateFloat() {
@@ -1571,7 +1690,8 @@ function updateFloat() {
   const inInfo = document.getElementById('text-inline-info');
   if (inInfo) inInfo.textContent = info;
   const tableOn = document.getElementById('workspace').style.display === 'block' && (pickMode || cellPicks.size);
-  document.getElementById('text-float').style.display = !floatClosed && (textOn || tableOn) ? 'block' : 'none';
+  // 文字模式改用不遮內容的 sticky 總計列；浮動視窗只留給表格「點格加總」模式
+  document.getElementById('text-float').style.display = !floatClosed && tableOn ? 'block' : 'none';
 }
 function hideTextFloat() { floatClosed = true; updateFloat(); }
 (() => {   // 拖曳（滑鼠與觸控都走 pointer events）
@@ -1658,7 +1778,7 @@ async function analyzeText() {
     loadFile(batch[batchIndex].file, { fromBatch: true, page: batch[batchIndex].page });
     return;
   }
-  if (!currentFile) { alert('請先選擇或拍攝圖片'); return; }
+  if (!currentFile) { showToast('請先選擇或拍攝圖片', 'warn'); return; }
   if (analyzing) return;
   analyzing = true;
   const file = currentFile;
@@ -1703,7 +1823,7 @@ async function analyzeText() {
     card.scrollIntoView({ block: 'start' });
   } catch (err) {
     if (currentFile !== file) { stale = true; return; }
-    alert('文字辨識失敗：' + err.message);
+    showToast('文字辨識失敗：' + err.message, 'err', 5000);
   } finally {
     analyzing = false;
     spinner.style.display = 'none';
@@ -1759,7 +1879,7 @@ function copyOcrText() {
 
 function exportOcrTxt() {
   const text = document.getElementById('ocr-output')?.value || '';
-  if (!text) { alert('目前沒有可匯出的文字'); return; }
+  if (!text) { showToast('目前沒有可匯出的文字', 'warn'); return; }
   const base = pdfName
     ? (ocrMergedAll ? `${pdfName}_all` : `${pdfName.replace(/\.pdf$/i, '')}_p${pdfPage}`)
     : (currentFile?.name ? currentFile.name.replace(/\.[^.]+$/, '') : 'ocr-text');
@@ -1846,7 +1966,7 @@ async function ocrAllPdfPages() {
     syncAppLayout();
     card.scrollIntoView({ block: 'start' });
   } catch (err) {
-    alert('批次文字辨識失敗：' + (err?.message || err));
+    showToast('批次文字辨識失敗：' + (err?.message || err), 'err', 5000);
   } finally {
     ocrAllRunning = false;
     analyzing = false;
@@ -1863,7 +1983,7 @@ async function analyzePlainText() {
     loadFile(batch[batchIndex].file, { fromBatch: true, page: batch[batchIndex].page });
     return;
   }
-  if (!currentFile) { alert('請先選擇或拍攝圖片'); return; }
+  if (!currentFile) { showToast('請先選擇或拍攝圖片', 'warn'); return; }
   if (analyzing) return;
   analyzing = true;
   ocrMergedAll = false;
@@ -1909,7 +2029,7 @@ async function analyzePlainText() {
     card.scrollIntoView({ block: 'start' });
   } catch (err) {
     if (currentFile !== file) { stale = true; return; }
-    alert('文字辨識失敗：' + err.message);
+    showToast('文字辨識失敗：' + err.message, 'err', 5000);
   } finally {
     analyzing = false;
     spinner.style.display = 'none';
@@ -1970,7 +2090,7 @@ function resetAll() {
 // 一鍵回首頁（標題列 🏠）：除了 resetAll，連批次佇列也清掉，並捲回最上面。
 // 辨識中不清：辨識不能中途取消，清了結果還是會跳回來。手動改過格子才確認，避免誤觸白做
 function goHome() {
-  if (analyzing) { alert('正在辨識，請等這張完成再回首頁'); return; }
+  if (analyzing) { showToast('正在辨識，請等這張完成再回首頁', 'warn'); return; }
   if (undoStack.length && !confirm('已手動修改過格子，確定清空並回到首頁？')) return;
   resetAll();
   batch = [];
@@ -2098,7 +2218,7 @@ function escapeHtml(s) {
 
 function colClass(c) {
   const k = sel.col;
-  if (k.total === c) return 'sel-target';
+  if (k.total === c || (k.total === null && autoTotalIndex('col') === c)) return 'sel-target';
   if (k.plus.includes(c)) return 'sel-plus';
   if (k.minus.includes(c)) return 'sel-minus';
   if ((k.mul || []).includes(c)) return 'sel-mul';
@@ -2107,7 +2227,7 @@ function colClass(c) {
 }
 function rowClass(r) {
   const k = sel.row;
-  if (k.total === r) return 'sel-target';
+  if (k.total === r || (k.total === null && autoTotalIndex('row') === r)) return 'sel-target';
   if (k.plus.includes(r)) return 'sel-plus';
   if (k.minus.includes(r)) return 'sel-minus';
   if ((k.mul || []).includes(r)) return 'sel-mul';
@@ -2538,7 +2658,7 @@ function hierarchyCheck(percentCols) {
 function runSmartTotals(showEmpty = false) {
   if (!tableData.length) return;
   if (typeof SmartTotals === 'undefined') {
-    alert('智慧合計模組未載入，請重新整理頁面。');
+    showToast('智慧合計模組未載入，請重新整理頁面。', 'err', 5000);
     return;
   }
   manualTrayOpen = false;
@@ -2680,9 +2800,10 @@ function renderSmartNote() {
           .sort((a, b) => Math.abs(a - x.actual) - Math.abs(b - x.actual))
           .slice(0, 3);
         return `<li>第 ${x.r + 1} 列／第 ${x.c + 1} 欄「${escapeHtml(x.label)}」：`
-          + `實際 ${fmtNum(x.actual)}，試算 ${near.map(fmtNum).join(' / ')}</li>`;
+          + `實際 ${fmtNum(x.actual)}，試算 ${near.map(fmtNum).join(' / ')}`
+          + ` <button class="btn btn-ghost btn-sm" onclick="jumpToCell(${x.r}, ${x.c})">跳到這格</button></li>`;
       }).join('');
-      html += `<ul style="margin:6px 0 0 18px;line-height:1.7">${items}</ul>`;
+      html += `<ul class="smart-actions">${items}</ul>`;
       if (unconfirmed.length > 6) html += `<div style="margin-top:2px">…另有 ${unconfirmed.length - 6} 格</div>`;
     }
   }
@@ -2827,7 +2948,7 @@ function discardTemplate() {
     驗算
     ============================================================= */
 function validate() {
-  if (!tableData.length) { alert('尚無資料'); return; }
+  if (!tableData.length) { showToast('尚無資料', 'warn'); return; }
   const headerRow = headerRowCount();
   const endRowEl = document.getElementById('endRow');
   const startColEl = document.getElementById('startCol');
@@ -2881,7 +3002,9 @@ function validate() {
   if (errs.length > 0) {
     renderSummary({ kind: 'err', text: `❌ 發現 ${errs.length} 個錯誤（${direction}驗算），差異總額 ${totalDiff.toLocaleString(undefined,{maximumFractionDigits:2})}${parsedNote}` });
     const box = document.getElementById('error-list');
-    box.innerHTML = errs.map(e => `<li><span class="ei">🔴</span><span>${e.message}</span></li>`).join('');
+    box.innerHTML = errs.map(e => `<li><button type="button" class="err-item-btn" onclick="jumpToCell(${e.row}, ${e.col})"><span class="err-item-main"><span class="err-item-dot" aria-hidden="true"></span><span>${escapeHtml(e.message)}</span></span><span class="err-item-go" aria-hidden="true">定位 →</span></button></li>`).join('');
+    const badge = document.getElementById('error-count-badge');
+    if (badge) badge.textContent = String(errs.length);
     document.getElementById('error-card').style.display = 'block';
   } else {
     const okCount = Array.from(Validator.errors.values()).filter(e => e.ok).length;
@@ -2929,7 +3052,7 @@ async function loadSample(key) {
     setAppMode(s.mode);
     handleFiles([new File([blob], s.url.split('/').pop(), { type: 'image/jpeg' })]);
   } catch (e) {
-    alert('範例圖載入失敗，請確認網路連線後再試');
+    showToast('範例圖載入失敗，請確認網路連線後再試', 'err', 4500);
   }
 }
 
@@ -3268,8 +3391,8 @@ function applyTable(grid, opts = {}) {
 function applyPastedText() {
   const el = document.getElementById('paste-input');
   const grid = parsePastedTable(el ? el.value : '');
-  if (!grid.length) { alert('貼上的內容裡沒有可解析的列，請確認有貼到文字。'); return; }
-  if (!applyTable(grid, { source: 'paste' })) { alert('解析失敗，請確認格式。'); return; }
+  if (!grid.length) { showToast('貼上的內容裡沒有可解析的列，請確認有貼到文字。', 'warn'); return; }
+  if (!applyTable(grid, { source: 'paste' })) { showToast('解析失敗，請確認格式。', 'err'); return; }
   togglePastePanel(false);
   document.getElementById('workspace').scrollIntoView({ block: 'start' });
 }
@@ -3324,7 +3447,8 @@ function renderReviewButton() {
   if (!btn) return;
   const n = reviewQueue().length;
   btn.style.display = n ? 'inline-flex' : 'none';
-  btn.textContent = `🔎 待核對 (${n})`;
+  const lbl = btn.querySelector('.btn-lbl') || btn;
+  lbl.textContent = `待核對 (${n})`;
 }
 
 function selectCellText(td) {
@@ -3356,7 +3480,8 @@ function reviewLowConfidence() {
     kind: kind === 'low' ? 'info' : 'warn',
     text: `第 ${r + 1} 列／第 ${c + 1} 欄（${reviewPos + 1}/${list.length}）：${escapeHtml(note)}`,
   });
-  document.getElementById('review-btn').textContent = `🔎 待核對 (${reviewPos + 1}/${list.length})`;
+  const revLbl = document.querySelector('#review-btn .btn-lbl') || document.getElementById('review-btn');
+  if (revLbl) revLbl.textContent = `待核對 (${reviewPos + 1}/${list.length})`;
 }
 
 /* ---- 復原：格子編輯與「一鍵修正」都推一筆 ---- */
