@@ -123,6 +123,12 @@ body {
   transition: background .15s, border-color .15s;
 }
 .hdr-btn:hover { background: rgba(255, 255, 255, .16); }
+/* 平板直向：四顆按鈕加模式切換會擠到標題，次要的三顆只留圖示（滑鼠移上去有 title 說明） */
+@media (max-width: 899px) {
+  #home-btn .hdr-lbl, #settings-btn .hdr-lbl, #help-btn .hdr-lbl { display: none; }
+}
+@media (max-width: 799px) { .hdr-lbl { display: none; } }   /* iPad mini 直向（744px）連「換圖／貼上」也只留 ＋ */
+@media (min-width: 641px) and (max-width: 719px) { .mode-switch .seg { padding: 4px 9px; } }   /* 分割畫面等窄平板 */
 .hdr-btn[aria-expanded="true"],
 .hdr-btn.active {
   background: rgba(255, 255, 255, .24);
