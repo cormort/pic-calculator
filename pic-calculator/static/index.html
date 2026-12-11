@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=86">
+<link rel="stylesheet" href="styles.css?v=87">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -431,11 +431,11 @@
 
 <div id="update-bar">有新版本 <button class="btn btn-sm" onclick="applyUpdate()">立即更新</button></div>
 
-<script src="smart_total.js?v=86"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
-<script src="validator.js?v=86"></script>
-<script src="table_builder.js?v=86"></script>
-<script src="text_amounts.js?v=86"></script>
-<script src="template.js?v=86"></script>
+<script src="smart_total.js?v=87"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
+<script src="validator.js?v=87"></script>
+<script src="table_builder.js?v=87"></script>
+<script src="text_amounts.js?v=87"></script>
+<script src="template.js?v=87"></script>
 <script>
 /* =============================================================
    應用狀態
@@ -1054,7 +1054,7 @@ const OCR_QUALITY_INFO = {
   tiny: { label: '快速', size: '6MB' },
   small: { label: '標準', size: '31MB' },
 };
-let ocrQuality = 'small';
+let ocrQuality = 'tiny';   // 預設快速（6MB，首次開啟就背景存好）；信心偏低時結果區有「改用標準模型重辨識」
 const backendInfo = { ocr: null, layout: null };
 try {
   const saved = localStorage.getItem('pcOcrQuality');
@@ -1133,7 +1133,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v86';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v87';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];
@@ -3538,22 +3538,26 @@ function scheduleWorkerWarmup() {
   if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2500 });
   else setTimeout(run, 1500);
 }
-// 版面偵測模型（約 5MB，自動框選表格用）首次開啟就在背景存進模型快取：
-// 否則沒框選過（關掉自動辨識、只用文字模式、開了就關）要等下次開啟的預熱才下載。
+// 首次開啟就在背景把版面偵測模型（約 5MB，自動框選表格用）與快速 OCR 模型（約 6MB）存進模型快取：
+// 第一次辨識不必等下載，之後也能離線。標準模型（31MB）太大，仍等使用者選用或按「下載」。
 // 跟「下載」按鈕一樣自己存（X-Predownload 讓 SW 不插手），不必等 SW 接手這一頁
-async function cacheLayoutModel() {
+async function cacheStartupModels() {
   if (!self.caches) return;
-  const url = new URL('models/pp_doclayout_s.onnx', location.href).href;
   const cache = await caches.open('pic-calc-models');
-  if (await cache.match(url)) return;
-  const resp = await fetch(url, { headers: { 'X-Predownload': '1' } });
-  if (resp.ok) await cache.put(url, resp);
+  const urls = [new URL('models/pp_doclayout_s.onnx', location.href).href, ...modelUrls('tiny')];
+  for (const url of urls) {   // 一個一個抓，不跟頁面搶頻寬
+    if (analyzing) return;    // 已經在辨識：worker 會自己抓，SW 會存，不要重複下載
+    if (await cache.match(url)) continue;
+    const resp = await fetch(url, { headers: { 'X-Predownload': '1' } });
+    if (resp.ok) await cache.put(url, resp);
+  }
+  checkModels();   // 設定裡改成「✓ 快速 已快取」，首頁的下載提示也收起來
 }
 
 setAppMode(appMode);   // 套用記住的模式（放在最後：updateFloat 要用到後面宣告的變數）
 checkUpdate(false);
 scheduleWorkerWarmup();
-setTimeout(() => cacheLayoutModel().catch(() => { /* 沒網路就下次再存 */ }), 3000);   // 等首屏與預熱先跑
+setTimeout(() => cacheStartupModels().catch(() => { /* 沒網路就下次再存 */ }), 3000);   // 等首屏與預熱先跑
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(false); });
 </script>
 </body>
