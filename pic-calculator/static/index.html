@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=92">
+<link rel="stylesheet" href="styles.css?v=93">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -510,11 +510,11 @@
 <div id="toast-stack" aria-live="polite" aria-atomic="true"></div>
 <div id="update-bar">有新版本 <button class="btn btn-sm" onclick="applyUpdate()">立即更新</button></div>
 
-<script src="smart_total.js?v=92"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
-<script src="validator.js?v=92"></script>
-<script src="table_builder.js?v=92"></script>
-<script src="text_amounts.js?v=92"></script>
-<script src="template.js?v=92"></script>
+<script src="smart_total.js?v=93"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
+<script src="validator.js?v=93"></script>
+<script src="table_builder.js?v=93"></script>
+<script src="text_amounts.js?v=93"></script>
+<script src="template.js?v=93"></script>
 <script>
 /* =============================================================
    應用狀態
@@ -1276,7 +1276,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v92';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v93';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];
@@ -3115,6 +3115,7 @@ let batchRunning = false;
 async function batchRunAll() {
   if (batchRunning) { batchRunning = false; renderBatchBar(); return; }
   batchRunning = true;
+  renderBatchBar();     // 按下去馬上變成「停止」，不用等第一張跑完
   const wasAuto = autoAnalyze;
   autoAnalyze = true;   // 沒開「自動辨識」也要跑
   try {
