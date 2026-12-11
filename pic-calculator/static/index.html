@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=87">
+<link rel="stylesheet" href="styles.css?v=88">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -40,6 +40,9 @@
     <div class="header-actions">
       <button class="hdr-btn hdr-btn-accent" id="new-input-btn" style="display:none;" onclick="openInputBar()" title="開啟上傳／拍照／貼上面板">
         <span>＋</span><span class="hdr-lbl">換圖／貼上</span>
+      </button>
+      <button class="hdr-btn" id="home-btn" style="display:none;" onclick="goHome()" title="清空目前的圖片、結果與批次，回到首頁">
+        <span>🏠</span><span class="hdr-lbl">首頁</span>
       </button>
       <button class="hdr-btn" id="settings-btn" onclick="toggleDrawer('settings-drawer')" aria-expanded="false" aria-controls="settings-drawer" title="辨識精度、模型下載與更新">
         <span>⚙️</span><span class="hdr-lbl">設定</span><span id="model-badge" class="badge-dot" style="display:none;"></span>
@@ -137,7 +140,7 @@
     <div class="intake-reopen-bar">
       <span>載入新檔案／拍照／貼上文字</span>
       <div style="display:flex;gap:6px;">
-        <button class="btn btn-ghost btn-sm" onclick="resetAll()">🆕 清空回首頁</button>
+        <button class="btn btn-ghost btn-sm" onclick="goHome()">🆕 清空回首頁</button>
         <button class="btn btn-ghost btn-sm" onclick="openInputBar(false)">✕ 收起</button>
       </div>
     </div>
@@ -431,11 +434,11 @@
 
 <div id="update-bar">有新版本 <button class="btn btn-sm" onclick="applyUpdate()">立即更新</button></div>
 
-<script src="smart_total.js?v=87"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
-<script src="validator.js?v=87"></script>
-<script src="table_builder.js?v=87"></script>
-<script src="text_amounts.js?v=87"></script>
-<script src="template.js?v=87"></script>
+<script src="smart_total.js?v=88"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
+<script src="validator.js?v=88"></script>
+<script src="table_builder.js?v=88"></script>
+<script src="text_amounts.js?v=88"></script>
+<script src="template.js?v=88"></script>
 <script>
 /* =============================================================
    應用狀態
@@ -638,6 +641,8 @@ function syncAppLayout() {
   document.body.classList.toggle('table-active', wsShown);
   const newBtn = document.getElementById('new-input-btn');
   if (newBtn) newBtn.style.display = hasContent ? 'inline-flex' : 'none';
+  const homeBtn = document.getElementById('home-btn');
+  if (homeBtn) homeBtn.style.display = hasContent ? 'inline-flex' : 'none';
   if (!hasContent) document.body.classList.remove('show-intake');
   document.getElementById('new-input-btn')?.classList.toggle('active', document.body.classList.contains('show-intake'));
   const manualTextBtn = document.getElementById('text-manual-btn');
@@ -1133,7 +1138,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v87';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v88';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];
@@ -1959,6 +1964,20 @@ function resetAll() {
   openInputBar(false);
   updateFloat();
   syncAppLayout();
+}
+
+// 一鍵回首頁（標題列 🏠）：除了 resetAll，連批次佇列也清掉，並捲回最上面。
+// 辨識中不清：辨識不能中途取消，清了結果還是會跳回來。手動改過格子才確認，避免誤觸白做
+function goHome() {
+  if (analyzing) { alert('正在辨識，請等這張完成再回首頁'); return; }
+  if (undoStack.length && !confirm('已手動修改過格子，確定清空並回到首頁？')) return;
+  resetAll();
+  batch = [];
+  batchIndex = -1;
+  batchRestored = false;
+  renderBatchBar();
+  closeDrawers();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 /* =============================================================
