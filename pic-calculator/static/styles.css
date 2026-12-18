@@ -1221,7 +1221,7 @@ table.text-amounts mark { background: #fef08a; padding: 1px 4px; border-radius: 
 .sign-btn.sign-plus { background: #dbeafa; border-color: var(--plus); color: var(--plus); }
 .sign-btn.sign-minus { background: #fae1df; border-color: var(--minus); color: var(--minus); }
 
-/* Floating Sum Widget (only for Table pick mode; Text mode uses sticky inline total bar) */
+/* Floating Sum Widget (table pick mode and text mode) */
 #text-float {
   display: none;
   position: fixed;
@@ -1253,7 +1253,7 @@ table.text-amounts mark { background: #fef08a; padding: 1px 4px; border-radius: 
 #text-float-num { font-size: 1.35rem; font-weight: 800; color: var(--text); }
 #text-float-zh { font-size: .85rem; color: var(--muted); }
 #text-float-info { font-size: .78rem; color: var(--info); margin-top: 2px; }
-body.mode-text:not(.table-active) #text-float { display: none !important; }
+#text-float-handle .float-clear { font-size: .75rem; font-weight: 600; border: 1px solid rgba(255,255,255,.6); border-radius: 5px; padding: 1px 7px; margin-right: 6px; vertical-align: middle; }
 
 /* Non-blocking Toast Notifications */
 #toast-stack {

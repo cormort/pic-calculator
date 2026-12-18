@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=93">
+<link rel="stylesheet" href="styles.css?v=94">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -289,10 +289,10 @@
     </div>
   </div>
 
-  <!-- 浮動加總：表格「點格加總」模式或窄螢幕文字模式時顯示；拖標題列移動 -->
+  <!-- 浮動加總：表格「點格加總」模式與文字金額模式時顯示；拖標題列移動，「清除」歸零選取 -->
   <div id="text-float">
     <div id="text-float-handle">
-      <span>⠿ 加總</span><button onclick="hideTextFloat()" aria-label="關閉">×</button>
+      <span>⠿ 加總</span><span><button class="float-clear" onclick="clearFloatPicks()" title="清除目前的加減選取，合計歸零" aria-label="清除結果">清除</button><button onclick="hideTextFloat()" aria-label="關閉">×</button></span>
     </div>
     <div style="padding:8px 12px;">
       <div id="text-float-num">0</div>
@@ -1276,7 +1276,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v93';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v94';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];
@@ -1722,8 +1722,18 @@ function updateFloat() {
   const inInfo = document.getElementById('text-inline-info');
   if (inInfo) inInfo.textContent = info;
   const tableOn = document.getElementById('workspace').style.display === 'block' && (pickMode || cellPicks.size);
-  // 文字模式改用不遮內容的 sticky 總計列；浮動視窗只留給表格「點格加總」模式
-  document.getElementById('text-float').style.display = !floatClosed && tableOn ? 'block' : 'none';
+  // 文字模式也顯示浮動視窗（捲動明細時合計一直看得到），與 sticky 總計列並存
+  document.getElementById('text-float').style.display = !floatClosed && (tableOn || textOn) ? 'block' : 'none';
+}
+// 清除：文字模式全部改回不計；表格清掉點格加總的選取
+function clearFloatPicks() {
+  if (document.getElementById('text-card').style.display === 'block') {
+    textSigns = textItems.map(() => 0);
+    renderTextAmounts();
+  } else {
+    cellPicks.clear();
+    applyPicks();
+  }
 }
 function hideTextFloat() { floatClosed = true; updateFloat(); }
 (() => {   // 拖曳（滑鼠與觸控都走 pointer events）
