@@ -2,9 +2,9 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=96">
+<link rel="stylesheet" href="styles.css?v=97">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -511,12 +511,12 @@
 <div id="toast-stack" aria-live="polite" aria-atomic="true"></div>
 <div id="update-bar">有新版本 <button class="btn btn-sm" onclick="applyUpdate()">立即更新</button></div>
 
-<script src="smart_total.js?v=96"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
-<script src="validator.js?v=96"></script>
-<script src="table_builder.js?v=96"></script>
-<script src="text_amounts.js?v=96"></script>
-<script src="template.js?v=96"></script>
-<script src="docx_reader.js?v=96"></script>
+<script src="smart_total.js?v=97"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
+<script src="validator.js?v=97"></script>
+<script src="table_builder.js?v=97"></script>
+<script src="text_amounts.js?v=97"></script>
+<script src="template.js?v=97"></script>
+<script src="docx_reader.js?v=97"></script>
 <script>
 /* =============================================================
    應用狀態
@@ -1365,7 +1365,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v96';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v97';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];
@@ -1784,7 +1784,7 @@ function renderTextAmounts() {
     <td><button type="button" class="sign-btn ${signCls[s]}" onclick="cycleTextSign(${i})" title="點擊切換：加 → 減 → 不計" aria-label="${signLabel[s]}">${signTxt[s]}</button></td>
     <td>${i + 1}</td>${names.length ? `
     <td>${escapeHtml(textSections[i])}</td>` : ''}
-    <td contenteditable="true" title="點一下直接修正，離開後重算" style="cursor:text;" onblur="editTextItem(${i}, this)">${highlightAmount(it.text)}</td>
+    <td contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false" title="點一下直接修正，離開後重算" style="cursor:text;" onblur="editTextItem(${i}, this)">${highlightAmount(it.text)}</td>
     <td style="text-align:right; white-space:nowrap; font-weight:${s ? 700 : 400};">${it.value === null ? `${ico('warn')} 無法解析` : fmtNum(it.value)}</td></tr>`; }).join('');
   const sum = shown.reduce((a, i) => a + (textItems[i].value || 0) * textSigns[i], 0);
   document.getElementById('text-sum').textContent =
@@ -2313,7 +2313,7 @@ function renderTable() {
       let spanAttr = '';
       if (span && span.rs > 1) spanAttr += ` rowspan="${span.rs}"`;
       if (span && span.cs > 1) spanAttr += ` colspan="${span.cs}"`;
-      html += `<td class="${cellCls}${span ? ' cell-merged' : ''}${!numeric ? ' cell-text' : ''}" data-r="${r}" data-c="${c}"${spanAttr} contenteditable="true"${numeric ? ' inputmode="decimal"' : ''}${title} onblur="onCellEdit(this)">${escapeHtml(v)}</td>`;
+      html += `<td class="${cellCls}${span ? ' cell-merged' : ''}${!numeric ? ' cell-text' : ''}" data-r="${r}" data-c="${c}"${spanAttr} contenteditable="true" autocorrect="off" autocapitalize="off" spellcheck="false"${numeric ? ' inputmode="decimal"' : ''}${title} onblur="onCellEdit(this)">${escapeHtml(v)}</td>`;
     }
     html += '</tr>';
   }
@@ -2623,17 +2623,17 @@ function showCellPeek(r, c) {
   positionCellPeek();
 }
 
-/* 平板與手機（<1080px）：面板浮在表格上。原本平板固定右下角、手機固定頂端，一點格子編輯就可能蓋到那一格，
+/* 平板與手機（<1024px）：面板浮在表格上。原本平板固定右下角、手機固定頂端，一點格子編輯就可能蓋到那一格，
  * 手機頂端那塊還會蓋住「設定」等按鈕。改成貼在那一格正上方（放不下才放下方），箭頭指著那一格：只蓋別列。
  * 上下都放不下（鍵盤打開、看得到的範圍很小）才退回舊作法：貼在看得到範圍的頂端，把格子捲到面板下方。
- * 桌機（≥1080px）停在右側欄，不動。 */
+ * 桌機／橫向平板（≥1024px）停在右側欄，不動。 */
 function positionCellPeek(opts) {
   const panel = document.getElementById('cell-peek');
   if (!panel || panel.style.display === 'none' || panel.dataset.dragged) return;   // 使用者拖過：留在原地
   const vv = window.visualViewport;
   const [r, c] = peekKey.split(',');
   const td = document.querySelector(`#data-table td[data-r="${r}"][data-c="${c}"]`);
-  const floating = matchMedia('(max-width: 1079px)').matches;
+  const floating = matchMedia('(max-width: 1023px)').matches;
   if (td && floating && anchorCellPeek(panel, td)) return;
   panel.classList.remove('peek-anchored', 'peek-below');
   panel.style.left = panel.style.right = '';
@@ -2692,14 +2692,14 @@ function hideCellPeek() {
   syncAsideLayout();
 }
 /* 平板與手機的面板是浮在表格上的：按住標題列可拖到不擋的地方，換格子也留在那裡，按「收起」才重置。
- * 桌機（≥1080px）停在右側欄，不需要拖。 */
+ * 桌機／橫向平板（≥1024px）停在右側欄，不需要拖。 */
 (function enablePeekDrag() {
   const panel = document.getElementById('cell-peek');
   const head = panel?.querySelector('.peek-head');
   if (!head) return;
   let start = null;
   head.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button') || matchMedia('(min-width: 1080px)').matches) return;
+    if (e.target.closest('button') || matchMedia('(min-width: 1024px)').matches) return;
     const r = panel.getBoundingClientRect();
     start = { x: e.clientX, y: e.clientY, left: r.left, top: r.top, width: r.width };
     head.setPointerCapture(e.pointerId);
