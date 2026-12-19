@@ -181,10 +181,17 @@
     return items;
   }
 
-  // 每筆金額屬於哪個段落：往前找最近一行「一、…」標題（同 budget-opinion-reviewer），沒有就是空字串
+  // 每筆金額屬於哪個段落：往前找最近一行「一、…」標題，底下有「(一)…」再加一層；沒有就是空字串。
+  // 「(一)」常和內文同一段，只取開頭幾個字當名稱
   function amountSections(text, items) {
-    const heads = [...String(text ?? '').matchAll(/^[^\S\n]*([一二三四五六七八九十]+、[^\n]+)/gm)];
-    return items.map(it => heads.filter(h => h.index <= it.start).pop()?.[1].trim() || '');
+    const heads = [];
+    let main = '';
+    for (const m of String(text ?? '').matchAll(/^[^\S\n]*(?:([一二三四五六七八九十]+、[^\n]+)|([(（][一二三四五六七八九十]+[)）][^\n]+))/gm)) {
+      if (m[1]) main = m[1].trim();
+      const sub = (m[2] || '').trim();
+      heads.push({ index: m.index, name: [main, sub.length > 12 ? sub.slice(0, 12) + '…' : sub].filter(Boolean).join(' ') });
+    }
+    return items.map(it => heads.filter(h => h.index <= it.start).pop()?.name || '');
   }
 
   function replaceTextSpan(fullText, item, replacement) {

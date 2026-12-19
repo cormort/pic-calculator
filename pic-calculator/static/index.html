@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=95">
+<link rel="stylesheet" href="styles.css?v=96">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -169,12 +169,12 @@
     <div class="intake-compact-row">
       <div class="upload-zone" id="drop-zone">
         <!-- accept 一定要留著：iOS 的 input[type=file] 一定會彈系統的「選擇一項操作」面板 -->
-        <input type="file" id="file-input" accept="image/*,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple>
+        <input type="file" id="file-input" accept="image/*,application/pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple>
         <div class="up-icon" aria-hidden="true">
           <svg style="width:40px;height:40px;color:var(--primary)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <p>拖曳圖片、PDF 或 Word 到此，或點擊 <strong>選擇檔案</strong></p>
-        <p class="up-sub">支援 JPG / PNG / WEBP，多頁 PDF（可批次一次辨識），以及 Word（.docx）</p>
+        <p class="up-sub">支援 JPG / PNG / WEBP，多頁 PDF（可批次一次辨識），以及 Word（.docx／.doc）</p>
         <div class="upload-trust">
           <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span>本機瀏覽器運算・圖片不上傳・可離線使用</span>
@@ -511,12 +511,12 @@
 <div id="toast-stack" aria-live="polite" aria-atomic="true"></div>
 <div id="update-bar">有新版本 <button class="btn btn-sm" onclick="applyUpdate()">立即更新</button></div>
 
-<script src="smart_total.js?v=95"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
-<script src="validator.js?v=95"></script>
-<script src="table_builder.js?v=95"></script>
-<script src="text_amounts.js?v=95"></script>
-<script src="template.js?v=95"></script>
-<script src="docx_reader.js?v=95"></script>
+<script src="smart_total.js?v=96"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
+<script src="validator.js?v=96"></script>
+<script src="table_builder.js?v=96"></script>
+<script src="text_amounts.js?v=96"></script>
+<script src="template.js?v=96"></script>
+<script src="docx_reader.js?v=96"></script>
 <script>
 /* =============================================================
    應用狀態
@@ -981,9 +981,11 @@ async function openDocx(file, opts = {}) {
     if (appMode !== 'table') {
       if (!doc.text) throw new Error('檔案裡沒有文字（內容可能是圖片）');
       showDocxText(doc.text);
+      if (doc.hasTables) showToast('舊版 .doc 只讀得到文字，檔案裡的表格請用 Word 另存成 .docx 再載入', 'warn', 6000);
       if (item && !item.docx) { item.status = 'ok'; renderBatchBar(); }
       return;
     }
+    if (doc.hasTables) throw new Error('舊版 .doc 的表格讀不到欄位，請用 Word 另存成 .docx');
     const grids = doc.tables.length ? doc.tables : [parsePastedTable(doc.text)];
     if (!grids[0].length) throw new Error('檔案裡沒有表格或文字（內容可能是圖片）');
     if (grids.length > 1 && !item?.docx) {
@@ -1050,8 +1052,8 @@ function loadFile(file, opts = {}) {
   if (!opts.fromPdf && file && !file.type.startsWith('image/')) {
     // 走到這裡一定是使用者選了不支援的檔案（accept 已移除，不會被瀏覽器先擋掉）
     const hint = document.getElementById('crop-hint');
-    if (hint) hint.textContent = `「${file.name}」不是圖片、PDF 或 Word。支援 JPG／PNG／WEBP、PDF 與 .docx。`;
-    renderSummary({ kind: 'err', text: `無法開啟「${escapeHtml(file.name)}」：只支援 JPG／PNG／WEBP、PDF 或 .docx。` });
+    if (hint) hint.textContent = `「${file.name}」不是圖片、PDF 或 Word。支援 JPG／PNG／WEBP、PDF 與 Word。`;
+    renderSummary({ kind: 'err', text: `無法開啟「${escapeHtml(file.name)}」：只支援 JPG／PNG／WEBP、PDF 或 Word。` });
     return;
   }
   // PDF 轉出來的頁面圖也會走這條路，不能因此把 pdfDoc 清掉（否則換頁列就消失）
@@ -1363,7 +1365,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v95';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v96';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];

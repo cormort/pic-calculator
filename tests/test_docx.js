@@ -52,7 +52,12 @@ function zip(name, xml, method) {
   for (const [name, m] of [["word/document.xml", 8], ["word/document2.xml", 0]]) {
     assert.deepStrictEqual((await readDocx(zip(name, xml, m))).tables, [[["租金", "100"]]]);
   }
-  await assert.rejects(readDocx(new Uint8Array([0xD0, 0xCF, 0x11, 0xE0, ...Array(30).fill(0)]).buffer), /\.doc/);
+  // 舊版 .doc（fixtures/opinion.doc 由 LibreOffice 產生的虛構內容）：只取文字
+  const b = require("fs").readFileSync(require("path").join(__dirname, "fixtures/opinion.doc"));
+  const old = await readDocx(new Uint8Array(b).buffer);
+  assert.strictEqual(old.text, "一、歲入部分\n審核意見：營業收入較上年度增加5千萬元；其他收入1億2,345萬6千元。\n二、歲出部分\n人事費減列300萬元，業務費增列1,500元。");
+  assert.strictEqual(old.hasTables, false);
+  await assert.rejects(readDocx(new Uint8Array([0xD0, 0xCF, 0x11, 0xE0, ...Array(30).fill(0)]).buffer), /損壞/);
   await assert.rejects(readDocx(new ArrayBuffer(5)), /有效/);
   await assert.rejects(readDocx(zip("xl/workbook.xml", "", 0)), /找不到/);
   console.log("PASS  Word 匯入：合併格、巢狀表格、追蹤修訂、文字方塊、解壓與錯誤檔");

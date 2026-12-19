@@ -31,6 +31,9 @@ assert.ok(isNaN(chineseMoneyParts("萬")), "無數字僅單位應回 NaN");
   const t = "前言100元。\n一、收入\n甲200元，乙300元。\n 二、支出400元\n說明第三、項500元";
   assert.deepStrictEqual(amountSections(t, extractAmounts(t)),
     ["", "一、收入", "一、收入", "二、支出400元", "二、支出400元"]);
+  const s = "二、非營業部分\n(一)作業基金原列收入100元。\n增列200元。\n（二）債務300元\n三、信託\n400元";
+  assert.deepStrictEqual(amountSections(s, extractAmounts(s)),
+    ["二、非營業部分 (一)作業基金原列收入1…", "二、非營業部分 (一)作業基金原列收入1…", "二、非營業部分 （二）債務300元", "三、信託"]);
 }
 
 // 2) wordsToText：修千分位點（5.431萬 → 5,431萬），不動 0.125億元 與 1.22%

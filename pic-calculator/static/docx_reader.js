@@ -1,4 +1,4 @@
-/* Word（.docx）→ 表格與文字。docx 就是 zip + XML：用瀏覽器內建的 DecompressionStream 解壓，不需要函式庫。
+/* Word → 表格與文字；舊版 .doc 只取文字（見 docText）。docx 就是 zip + XML：用瀏覽器內建的 DecompressionStream 解壓，不需要函式庫。
  * 純函式模組（不碰 DOM），可供瀏覽器與 Node 單元測試共用。
  */
 (function (root) {
@@ -7,7 +7,6 @@
   // 從 zip 取出 word/document.xml（部分 Office 版本會命名成 document2.xml）
   async function docxXml(buffer) {
     const v = new DataView(buffer), bytes = new Uint8Array(buffer);
-    if (bytes[0] === 0xD0 && bytes[1] === 0xCF) throw new Error('這是舊版 .doc 或有密碼保護的檔案，請用 Word 另存成沒有密碼的 .docx');
     let e = buffer.byteLength - 22;
     while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
     if (e < 0) throw new Error('檔案不是有效的 .docx（可能已損壞）');
@@ -103,7 +102,86 @@
     return { tables: tables.filter(g => g.length && !isBox(g)), outside, text: lines.join('\n') };
   }
 
-  const readDocx = async buffer => parseDocxXml(await docxXml(buffer));
+  // 舊版 .doc 的外殼（OLE 複合檔）：一個小型檔案系統，依 FAT 鏈把指定的串流接起來
+  function oleStreams(buffer) {
+    const v = new DataView(buffer), bytes = new Uint8Array(buffer), END = 0xFFFFFFFA;
+    const size = 1 << v.getUint16(30, true), miniSize = 1 << v.getUint16(32, true);
+    const at = n => (n + 1) * size, per = size / 4;
+    const fatSectors = [];
+    for (let i = 0; i < 109; i++) fatSectors.push(v.getUint32(76 + i * 4, true));
+    for (let d = v.getUint32(68, true), k = v.getUint32(72, true); k > 0 && d < END; k--) {
+      for (let i = 0; i < per - 1; i++) fatSectors.push(v.getUint32(at(d) + i * 4, true));
+      d = v.getUint32(at(d) + (per - 1) * 4, true);
+    }
+    const fat = [];
+    for (const n of fatSectors) if (n < END) for (let i = 0; i < per; i++) fat.push(v.getUint32(at(n) + i * 4, true));
+    const chain = (first, table, unit, src, offset) => {
+      const parts = [];
+      for (let n = first; n < END; n = table[n]) {
+        if (parts.length > table.length) throw new Error('檔案已損壞');   // 鏈結繞圈
+        parts.push(src.subarray(offset(n), offset(n) + unit));
+      }
+      const out = new Uint8Array(parts.reduce((a, x) => a + x.length, 0));
+      parts.reduce((o, x) => { out.set(x, o); return o + x.length; }, 0);
+      return out;
+    };
+    const big = first => chain(first, fat, size, bytes, at);
+    const view = u8 => new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const dir = big(v.getUint32(48, true)), dv = view(dir);
+    const miniFatV = view(big(v.getUint32(60, true)));
+    const miniFat = Array.from({ length: miniFatV.byteLength / 4 }, (_, i) => miniFatV.getUint32(i * 4, true));
+    const mini = big(dv.getUint32(116, true));
+    const streams = {};
+    for (let o = 0; o + 128 <= dir.length; o += 128) {
+      if (dir[o + 66] !== 2) continue;
+      const name = new TextDecoder('utf-16le').decode(dir.subarray(o, o + dv.getUint16(o + 64, true) - 2));
+      const first = dv.getUint32(o + 116, true), len = dv.getUint32(o + 120, true);
+      streams[name] = () => view((len < v.getUint32(56, true)
+        ? chain(first, miniFat, miniSize, mini, n => n * miniSize) : big(first)).subarray(0, len));
+    }
+    return streams;
+  }
+
+  /* 舊版 .doc 的內文：依 piece table 把各段文字接起來（Word 97 之後的格式）。
+   * ponytail: 只取文字。表格欄界要解析段落屬性、合併格要解析 TAP，沒做就不猜欄位（hasTables 讓畫面提醒另存 .docx）；
+   * 追蹤修訂中「已刪除但未接受」的字也在內文裡，分不出來 */
+  function docText(buffer) {
+    const s = oleStreams(buffer);
+    if (!s.WordDocument) throw new Error('檔案有密碼保護或不是 Word 檔，請用 Word 另存成沒有密碼的 .docx');
+    const w = s.WordDocument(), flags = w.getUint16(10, true);
+    if (w.getUint16(2, true) < 193) throw new Error('這是 Word 95 以前的格式，請用 Word 另存成 .docx');
+    if (flags & 0x100) throw new Error('檔案有密碼保護，請用 Word 另存成沒有密碼的 .docx');
+    const t = s[flags & 0x200 ? '1Table' : '0Table']();
+    let p = w.getUint32(0x1A2, true);
+    while (t.getUint8(p) === 1) p += 3 + t.getUint16(p + 1, true);
+    if (t.getUint8(p) !== 2) throw new Error('檔案已損壞');
+    const n = (t.getUint32(p + 1, true) - 4) / 12, cps = p + 5, pcds = cps + (n + 1) * 4;
+    const total = w.getUint32(0x4C, true);      // 只要本文，不含註腳、頁首頁尾
+    let raw = '';
+    for (let i = 0; i < n; i++) {
+      const from = t.getUint32(cps + i * 4, true), to = Math.min(total, t.getUint32(cps + i * 4 + 4, true));
+      if (to <= from) break;
+      const fc = t.getUint32(pcds + i * 8 + 2, true), narrow = fc & 0x40000000;
+      const start = narrow ? (fc & 0x3FFFFFFF) / 2 : fc;
+      const len = (to - from) * (narrow ? 1 : 2);
+      raw += new TextDecoder(narrow ? 'windows-1252' : 'utf-16le', { ignoreBOM: true })
+        .decode(new Uint8Array(w.buffer, w.byteOffset + start, len));
+    }
+    const hasTables = raw.includes('\x07');
+    let prev;                                    // 功能變數（頁碼、超連結…）只留結果、不要代碼；可能巢狀
+    do { prev = raw; raw = raw.replace(/\x13[^\x13\x14\x15]*(?:\x14([^\x13\x15]*))?\x15/g, '$1'); } while (raw !== prev);
+    const text = raw.replace(/\x07\x07/g, '\n').replace(/\x07/g, '\t').replace(/[\r\x0b\x0c]/g, '\n')
+      .replace(/\x1e/g, '-').replace(/[\x00-\x08\x0e-\x1f]/g, '')
+      .split('\n').map(l => l.trim()).filter(Boolean);
+    return { tables: [], outside: text, text: text.join('\n'), hasTables };
+  }
+
+  const readDocx = async buffer => {
+    const head = new Uint8Array(buffer, 0, Math.min(2, buffer.byteLength));
+    if (head[0] !== 0xD0 || head[1] !== 0xCF) return parseDocxXml(await docxXml(buffer));
+    try { return docText(buffer); }
+    catch (err) { throw err instanceof RangeError || err instanceof TypeError ? new Error('檔案已損壞，或不是 Word 檔') : err; }
+  };
 
   const api = { readDocx, parseDocxXml };
   Object.assign(root, api);
