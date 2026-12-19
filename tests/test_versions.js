@@ -21,6 +21,7 @@ const versionedAssets = [
   { tag: /<script src="table_builder\.js(\?v=([^"]*))?"/, file: "table_builder.js" },
   { tag: /<script src="text_amounts\.js(\?v=([^"]*))?"/, file: "text_amounts.js" },
   { tag: /<script src="template\.js(\?v=([^"]*))?"/, file: "template.js" },
+  { tag: /<script src="docx_reader\.js(\?v=([^"]*))?"/, file: "docx_reader.js" },
 ];
 for (const { tag, file } of versionedAssets) {
   const m = html.match(tag);
@@ -38,7 +39,7 @@ assert.ok(cacheName && cacheName.includes(num), `CACHE_NAME（${cacheName}）沒
 
 // 4) SW 的離線殼清單（SHELL）需涵蓋所有殼檔案
 const shellBlock = (sw.match(/const SHELL = \[([\s\S]*?)\];/) || [])[1] || "";
-for (const file of ["index.html", "styles.css", "smart_total.js", "validator.js", "table_builder.js", "text_amounts.js", "template.js", "ocr-worker.js", "manifest.json"]) {
+for (const file of ["index.html", "styles.css", "smart_total.js", "validator.js", "table_builder.js", "text_amounts.js", "template.js", "docx_reader.js", "ocr-worker.js", "manifest.json"]) {
   assert.ok(shellBlock.includes(`'${file}'`), `sw.js SHELL 缺少 ${file}`);
 }
 

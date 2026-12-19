@@ -9,6 +9,7 @@ const {
   wordsToPlainText,
   chineseMoneyParts,
   extractAmounts,
+  amountSections,
   replaceTextSpan,
   zhMoney,
 } = require("../pic-calculator/static/text_amounts.js");
@@ -24,6 +25,13 @@ assert.strictEqual(chineseMoneyParts("1億2,345萬6千"), 123456000);
 assert.strictEqual(chineseMoneyParts("100萬3,000"), 1003000);
 assert.ok(isNaN(chineseMoneyParts("50.2.3")), "不合法多小數點應回 NaN");
 assert.ok(isNaN(chineseMoneyParts("萬")), "無數字僅單位應回 NaN");
+
+// 1b) amountSections：金額歸到最近的「一、…」標題，標題之前的是空字串
+{
+  const t = "前言100元。\n一、收入\n甲200元，乙300元。\n 二、支出400元\n說明第三、項500元";
+  assert.deepStrictEqual(amountSections(t, extractAmounts(t)),
+    ["", "一、收入", "一、收入", "二、支出400元", "二、支出400元"]);
+}
 
 // 2) wordsToText：修千分位點（5.431萬 → 5,431萬），不動 0.125億元 與 1.22%
 const w = (text, x1, x2, cy, h = 20) => ({ text, x1, x2, cy, h });

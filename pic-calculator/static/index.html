@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>圖片計算機</title>
-<link rel="stylesheet" href="styles.css?v=94">
+<link rel="stylesheet" href="styles.css?v=95">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -140,7 +140,7 @@
 </aside>
 
 <div id="drop-overlay" aria-hidden="true">
-  <div class="drop-overlay-box ico-label"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>放開滑鼠立即辨識圖片／PDF</span></div>
+  <div class="drop-overlay-box ico-label"><svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>放開滑鼠立即讀取圖片／PDF／Word</span></div>
 </div>
 
 <!-- 手機/平板：透過 label 原生觸發相機拍照（避免部分手機瀏覽器擋掉 hidden input 的 JS .click()） -->
@@ -159,7 +159,7 @@
 
     <div class="mobile-hero">
       <div class="mobile-hero-title">拍下表格或段落，立即自動驗算</div>
-      <div class="mobile-hero-sub">支援 JPG / PNG / WEBP 與多頁 PDF（可批次辨識）</div>
+      <div class="mobile-hero-sub">支援 JPG / PNG / WEBP、多頁 PDF 與 Word（可批次辨識）</div>
       <div class="mobile-hero-badge">
         <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         <span>本機瀏覽器運算・圖片不上傳</span>
@@ -169,12 +169,12 @@
     <div class="intake-compact-row">
       <div class="upload-zone" id="drop-zone">
         <!-- accept 一定要留著：iOS 的 input[type=file] 一定會彈系統的「選擇一項操作」面板 -->
-        <input type="file" id="file-input" accept="image/*,application/pdf" multiple>
+        <input type="file" id="file-input" accept="image/*,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple>
         <div class="up-icon" aria-hidden="true">
           <svg style="width:40px;height:40px;color:var(--primary)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
-        <p>拖曳圖片或 PDF 到此，或點擊 <strong>選擇檔案</strong></p>
-        <p class="up-sub">支援 JPG / PNG / WEBP，以及多頁 PDF（可批次一次辨識）</p>
+        <p>拖曳圖片、PDF 或 Word 到此，或點擊 <strong>選擇檔案</strong></p>
+        <p class="up-sub">支援 JPG / PNG / WEBP，多頁 PDF（可批次一次辨識），以及 Word（.docx）</p>
         <div class="upload-trust">
           <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span>本機瀏覽器運算・圖片不上傳・可離線使用</span>
@@ -184,7 +184,7 @@
       <div class="intake-actions">
         <button class="btn mobile-pick-btn" onclick="document.getElementById('file-input').click()">
           <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          <span>選擇檔案／PDF</span>
+          <span>選擇檔案／PDF／Word</span>
         </button>
         <label for="capture-input" class="btn btn-outline" id="camera-btn" onclick="toggleCamera(event)">
           <svg class="ui-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -322,6 +322,7 @@
             <span id="text-inline-info">已選 0 個項目</span>
           </div>
           <div class="text-filter-bar">
+            <select id="text-section-filter" aria-label="段落篩選" style="display:none; max-width:100%;" onchange="renderTextAmounts()"></select>
             <input id="text-kw-filter" type="search" placeholder="關鍵字篩選（加總跟著變）" oninput="renderTextAmounts()">
             <div class="text-batch-btns">
               <button class="btn btn-outline btn-sm" type="button" onclick="setAllTextSigns(1)">全部加總</button>
@@ -331,7 +332,7 @@
           </div>
           <div style="overflow-x:auto;">
             <table class="text-amounts">
-              <thead><tr><th>計入</th><th>#</th><th>內容</th><th style="text-align:right;">金額</th></tr></thead>
+              <thead><tr><th>計入</th><th>#</th><th id="text-section-th" style="display:none;">段落</th><th>內容</th><th style="text-align:right;">金額</th></tr></thead>
               <tbody id="text-rows"></tbody>
             </table>
           </div>
@@ -510,11 +511,12 @@
 <div id="toast-stack" aria-live="polite" aria-atomic="true"></div>
 <div id="update-bar">有新版本 <button class="btn btn-sm" onclick="applyUpdate()">立即更新</button></div>
 
-<script src="smart_total.js?v=93"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
-<script src="validator.js?v=93"></script>
-<script src="table_builder.js?v=93"></script>
-<script src="text_amounts.js?v=93"></script>
-<script src="template.js?v=93"></script>
+<script src="smart_total.js?v=95"></script><!-- 版本號與 APP_VERSION 一起改（tests/test_versions.js 會檢查） -->
+<script src="validator.js?v=95"></script>
+<script src="table_builder.js?v=95"></script>
+<script src="text_amounts.js?v=95"></script>
+<script src="template.js?v=95"></script>
+<script src="docx_reader.js?v=95"></script>
 <script>
 /* =============================================================
    應用狀態
@@ -567,7 +569,7 @@ window.addEventListener('drop', e => {
   dropZone.classList.remove('drag');
   if (!e.dataTransfer?.files?.length) return;
   e.preventDefault();
-  const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/') || /\.pdf$/i.test(f.name || ''));
+  const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/') || /\.(pdf|docx?)$/i.test(f.name || ''));
   if (files.length) handleFiles(files);
 });
 ['file-input', 'capture-input'].forEach(id => document.getElementById(id).addEventListener('change', e => {
@@ -955,16 +957,101 @@ async function renderPdfPage(n) {
   }
 }
 
+// Word：文字本來就在檔案裡，不經 OCR。表格模式一個表格一張（多個就攤成批次）；
+// 沒有表格而內文有「…元」就改走文字金額模式列成明細，都沒有才把內文逐列解析。文字模式直接放全文
+async function openDocx(file, opts = {}) {
+  if (!opts.fromBatch) { batch = []; batchIndex = -1; renderBatchBar(); }
+  pdfDoc?.destroy();
+  pdfDoc = null;
+  renderPdfNav();
+  pendingText = null;
+  batchRestored = false;
+  forceAuto = false;
+  currentFile = file;            // 還在跑的辨識、較慢的上一份 Word 靠這個知道自己過期了
+  stopCamera();
+  const item = batch[batchIndex];
+  try {
+    const doc = item?.docx || await readDocx(await file.arrayBuffer());
+    if (currentFile !== file || batch[batchIndex] !== item) return;
+    document.getElementById('preview-wrap').style.display = 'none';   // 沒有原圖可對照
+    try { ocrPreview?.close?.(); } catch (e) { /* 忽略 */ }
+    ocrPreview = null;
+    ocrPreviewBlob = null;
+    if (appMode === 'table' && !doc.tables.length && extractAmounts(doc.text).length) setAppMode('text');
+    if (appMode !== 'table') {
+      if (!doc.text) throw new Error('檔案裡沒有文字（內容可能是圖片）');
+      showDocxText(doc.text);
+      if (item && !item.docx) { item.status = 'ok'; renderBatchBar(); }
+      return;
+    }
+    const grids = doc.tables.length ? doc.tables : [parsePastedTable(doc.text)];
+    if (!grids[0].length) throw new Error('檔案裡沒有表格或文字（內容可能是圖片）');
+    if (grids.length > 1 && !item?.docx) {
+      const items = grids.map((_, k) => (
+        { file, name: `${file.name} 表${k + 1}`, docx: doc, table: k, result: null, status: 'pending' }));
+      if (item) batch.splice(batchIndex, 1, ...items);
+      else { batch = items; batchIndex = 0; }
+    }
+    const me = batch[batchIndex], k = me?.table || 0;
+    const note = !doc.tables.length ? '（沒有表格，內文逐列解析）'
+      : (grids.length > 1 ? `第 ${k + 1} / ${grids.length} 個表格` : '')
+        + (doc.outside.length ? `（表格外另有 ${doc.outside.length} 段文字） <button class="btn btn-outline btn-sm" onclick="docxAsText()">改列文字金額明細</button>` : '');
+    applyTable(grids[k], { source: `${ico('file')} 取自 Word 檔${note}`, exact: true });
+    if (me) {
+      applyTemplate();
+      me.status = batchStatusOf();
+      me.stats = currentTableStats();
+      renderBatchBar();
+    }
+    document.getElementById('workspace').scrollIntoView({ block: 'start' });
+  } catch (err) {
+    if (currentFile !== file || batch[batchIndex] !== item) return;
+    tableData = [];              // 別讓上一張的表留著，被當成這一份的結果
+    currentFile = null;
+    ['workspace', 'preview-wrap', 'text-card', 'ocr-card'].forEach(id => { document.getElementById(id).style.display = 'none'; });
+    syncAppLayout();
+    if (item) { item.status = 'error'; renderBatchBar(); }
+    showToast(`無法讀取「${file.name}」：${err.message || err}`, 'err', 6000);
+  } finally {
+    if (currentFile === file || currentFile === null) analyzeDone?.();
+  }
+}
+
+function docxAsText() {
+  const file = currentFile;
+  saveBatchResult();
+  setAppMode('text');
+  openDocx(file, { fromBatch: batch.length > 0 });
+}
+
+function showDocxText(text) {
+  const isText = appMode === 'text';
+  document.getElementById(isText ? 'text-input' : 'ocr-output').value = text;
+  if (isText) {
+    textSigns = [];
+    document.getElementById('text-kw-filter').value = document.getElementById('text-section-filter').value = '';
+    renderTextAmounts();
+  } else { ocrMergedAll = false; pdfName = ''; updateOcrMeta('取自 Word 檔'); }
+  const card = document.getElementById(isText ? 'text-card' : 'ocr-card');
+  card.style.display = 'block';
+  floatClosed = false;
+  updateFloat();
+  openInputBar(false);
+  syncAppLayout();
+  card.scrollIntoView({ block: 'start' });
+}
+
 function loadFile(file, opts = {}) {
   if (file && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''))) {
     openPdf(file, opts.page);    // 非同步；載入完成後會自己呼叫 loadFile(該頁 PNG)
     return;
   }
+  if (file && /\.docx?$/i.test(file.name || '')) { openDocx(file, opts); return; }
   if (!opts.fromPdf && file && !file.type.startsWith('image/')) {
     // 走到這裡一定是使用者選了不支援的檔案（accept 已移除，不會被瀏覽器先擋掉）
     const hint = document.getElementById('crop-hint');
-    if (hint) hint.textContent = `「${file.name}」不是圖片也不是 PDF。支援 JPG／PNG／WEBP 與 PDF。`;
-    renderSummary({ kind: 'err', text: `無法開啟「${escapeHtml(file.name)}」：只支援 JPG／PNG／WEBP 或 PDF。` });
+    if (hint) hint.textContent = `「${file.name}」不是圖片、PDF 或 Word。支援 JPG／PNG／WEBP、PDF 與 .docx。`;
+    renderSummary({ kind: 'err', text: `無法開啟「${escapeHtml(file.name)}」：只支援 JPG／PNG／WEBP、PDF 或 .docx。` });
     return;
   }
   // PDF 轉出來的頁面圖也會走這條路，不能因此把 pdfDoc 清掉（否則換頁列就消失）
@@ -1276,7 +1363,7 @@ function clearSelectionsSilently() {
 
 
 let ocrWorker = null, ocrJobSeq = 0;
-const APP_VERSION = 'v94';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
+const APP_VERSION = 'v95';   // 改版時連同 sw.js 的 CACHE_NAME 一起換
 const ocrPending = new Map();
 // 轉正後的縮圖（worker 傳來）與每格像素範圍：給「點格子 → 放大原圖」用
 let ocrPreview = null, ocrPreviewBlob = null, ocrPreviewScale = 1, cellBoxes = [];
@@ -1666,12 +1753,23 @@ async function analyzeImage() {
 
 /* ---------- 文字模式：拍審查意見 → OCR 全文 → 萃取「…元」金額 → 加總 ---------- */
 let textItems = [], textSigns = [];   // textSigns[i]: 1 加、-1 減、0 不計
+let textSections = [];                // 與 textItems 對齊：所屬的「一、…」段落標題
+function textItemShown(i) {
+  const kw = document.getElementById('text-kw-filter').value.trim().toLowerCase();
+  const section = document.getElementById('text-section-filter').value;
+  return (!kw || textItems[i].text.toLowerCase().includes(kw) || textSections[i].toLowerCase().includes(kw))
+    && (!section || textSections[i] === section);
+}
 function renderTextAmounts() {
   textItems = extractAmounts(document.getElementById('text-input').value);
   // 預設都不計：段落裡的金額常是比較基準（較…預算數 X 元），由使用者點選要加減哪些
   textSigns = textItems.map((it, i) => textSigns[i] ?? 0);
-  const kw = document.getElementById('text-kw-filter').value.trim().toLowerCase();
-  const shown = textItems.map((it, i) => i).filter(i => !kw || textItems[i].text.toLowerCase().includes(kw));
+  textSections = amountSections(document.getElementById('text-input').value, textItems);
+  const names = [...new Set(textSections.filter(Boolean))], secEl = document.getElementById('text-section-filter'), secNow = secEl.value;
+  secEl.innerHTML = '<option value="">全部段落</option>' + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+  secEl.value = names.includes(secNow) ? secNow : '';
+  secEl.style.display = document.getElementById('text-section-th').style.display = names.length ? '' : 'none';
+  const shown = textItems.map((it, i) => i).filter(textItemShown);
   const signTxt = { 1: '＋', '-1': '−', 0: '○' };
   const signCls = { 1: 'sign-plus', '-1': 'sign-minus', 0: 'sign-none' };
   const rowCls = { 1: 'row-plus', '-1': 'row-minus', 0: '' };
@@ -1682,7 +1780,8 @@ function renderTextAmounts() {
   );
   document.getElementById('text-rows').innerHTML = shown.map(i => { const it = textItems[i]; const s = textSigns[i] || 0; return `<tr class="${rowCls[s]}">
     <td><button type="button" class="sign-btn ${signCls[s]}" onclick="cycleTextSign(${i})" title="點擊切換：加 → 減 → 不計" aria-label="${signLabel[s]}">${signTxt[s]}</button></td>
-    <td>${i + 1}</td>
+    <td>${i + 1}</td>${names.length ? `
+    <td>${escapeHtml(textSections[i])}</td>` : ''}
     <td contenteditable="true" title="點一下直接修正，離開後重算" style="cursor:text;" onblur="editTextItem(${i}, this)">${highlightAmount(it.text)}</td>
     <td style="text-align:right; white-space:nowrap; font-weight:${s ? 700 : 400};">${it.value === null ? `${ico('warn')} 無法解析` : fmtNum(it.value)}</td></tr>`; }).join('');
   const sum = shown.reduce((a, i) => a + (textItems[i].value || 0) * textSigns[i], 0);
@@ -1691,10 +1790,7 @@ function renderTextAmounts() {
   updateFloat();
 }
 function setAllTextSigns(sign) {
-  const kw = (document.getElementById('text-kw-filter')?.value || '').trim().toLowerCase();
-  textItems.forEach((it, i) => {
-    if (!kw || it.text.toLowerCase().includes(kw)) textSigns[i] = sign;
-  });
+  textItems.forEach((it, i) => { if (textItemShown(i)) textSigns[i] = sign; });
   renderTextAmounts();
 }
 let floatClosed = false;
@@ -3099,7 +3195,7 @@ async function loadSample(key) {
 }
 
 function handleFiles(files) {
-  const list = [...files].filter(f => f && (f.type.startsWith('image/') || /\.pdf$/i.test(f.name || '')));
+  const list = [...files].filter(f => f && (f.type.startsWith('image/') || /\.(pdf|docx?)$/i.test(f.name || '')));
   if (!list.length) return;
   batch = list.map(f => ({ file: f, name: f.name || '未命名', result: null, status: 'pending' }));
   batchIndex = -1;
@@ -3403,7 +3499,8 @@ function togglePastePanel(show) {
 function applyTable(grid, opts = {}) {
   if (!grid || !grid.length) return false;
   const repaired = repairNumericCells(grid.map(r => r.slice()), null, headerRowCount());
-  const stripped = stripGarbageText(repaired.data, headerRowCount());
+  // exact：原檔的字，沒有 OCR 雜字可剝（「會計委員會」「方案A」不能被改掉）
+  const stripped = opts.exact ? { data: repaired.data, repairs: [] } : stripGarbageText(repaired.data, headerRowCount());
   rememberTemplate();
   tableData = stripped.data;
   cellPicks.clear();   // 換表：上一張點選的格子不適用

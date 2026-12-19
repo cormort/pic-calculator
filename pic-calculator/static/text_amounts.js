@@ -181,6 +181,12 @@
     return items;
   }
 
+  // 每筆金額屬於哪個段落：往前找最近一行「一、…」標題（同 budget-opinion-reviewer），沒有就是空字串
+  function amountSections(text, items) {
+    const heads = [...String(text ?? '').matchAll(/^[^\S\n]*([一二三四五六七八九十]+、[^\n]+)/gm)];
+    return items.map(it => heads.filter(h => h.index <= it.start).pop()?.[1].trim() || '');
+  }
+
   function replaceTextSpan(fullText, item, replacement) {
     if (!item || typeof item.start !== 'number' || typeof item.end !== 'number') return fullText;
     return fullText.slice(0, item.start) + replacement + fullText.slice(item.end);
@@ -198,7 +204,7 @@
     return (n < 0 ? '短絀' : '') + parts.join('') + '元';
   }
 
-  const api = { wordsToText, wordsToPlainText, chineseMoneyParts, extractAmounts, replaceTextSpan, zhMoney };
+  const api = { wordsToText, wordsToPlainText, chineseMoneyParts, extractAmounts, amountSections, replaceTextSpan, zhMoney };
   Object.assign(root, api);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
