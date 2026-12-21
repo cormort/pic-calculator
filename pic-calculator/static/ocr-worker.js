@@ -77,7 +77,9 @@ async function ensureService(quality) {
     serviceBackend = null;
   }
   const info = QUALITY[q];
-  postStatus(`載入${info.label}模型（首次約 ${info.size}）…`);
+  // 模型已在 SW 的 pic-calc-models 快取裡就只是載入記憶體，別讓人以為又在下載
+  const cached = await caches.match(info.model.recognition).catch(() => null);
+  postStatus(cached ? `載入${info.label}模型…` : `下載${info.label}模型（約 ${info.size}）…`);
   const svc = new PaddleOcrService({ model: info.model });
   await Promise.all([svc.initialize(), ensureConverter()]);
   const providers = svc.options?.session?.executionProviders || [];
